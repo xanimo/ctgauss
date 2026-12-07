@@ -1,0 +1,5 @@
+*.o
+*.a
+test/test_ctgauss
+test/harness
+test/harness_ct
