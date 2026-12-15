@@ -22,7 +22,7 @@ extern "C" {
  * otherwise, or if lg_sigma2 is out of range, with out zeroed.
  *
  * Runs the same instructions for every a0 and a1. The result differs from the
- * exact one only if f * xi lies within 2^-127 of a half-integer.
+ * exact one only if f * xi lies within 2^-128 + 2^-149 of a half-integer.
  */
 int ctgauss_pair(int64_t a0, int64_t a1, unsigned int lg_sigma2, int64_t out[2]);
 
