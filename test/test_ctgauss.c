@@ -57,6 +57,12 @@ int main(void)
 
     /* one more pair than the stream holds, an odd count, an oversized sigma and null pointers */
     CHECK(!ctgauss_from_stream(stream, slen, 40, out, n + 2, NULL));
+    /* running out zeroes what was written and reports the bytes read */
+    size_t k;
+    consumed = 0;
+    CHECK(!ctgauss_from_stream(stream, slen, 40, out, n + 2, &consumed));
+    for (k = 0; k < n && out[k] == 0; k++) {}
+    CHECK(k == n && consumed == slen);
     CHECK(!ctgauss_from_stream(stream, slen, 40, out, 3, NULL));
     CHECK(!ctgauss_from_stream(stream, slen, CTGAUSS_MAX_LG_SIGMA2 + 1, out, 2, NULL));
     CHECK(!ctgauss_from_stream(NULL, slen, 40, out, 2, NULL));

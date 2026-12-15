@@ -47,7 +47,7 @@ static const limb LN2[N256] = LIMB256(0x8baafa2b, 0x8a0d175b, 0x7298b62d, 0x40f3
 /* 1 in Q2.254 */
 static const limb ONE[N256] = LIMB256(0, 0, 0, 0, 0, 0, 0, 0x40000000);
 
-/* floor(2^256 / (2j + 1)) */
+/* floor(2^256 / (2j + 1)) for j >= 1; RECIP[0] is 0 and never read */
 static const limb RECIP[ATANH_TERMS + 1][N256] = {
 #include "recip_table.h"
 };
@@ -363,7 +363,13 @@ int ctgauss_from_stream(const uint8_t* stream, size_t len, unsigned int lg_sigma
 
     size_t pos = 0;
     for (size_t i = 0; i < n;) {
-        if (len - pos < 16) return 0;
+        if (len - pos < 16) {
+            /* public failure: drop the samples already written */
+            for (size_t j = 0; j < i; j++)
+                out[j] = 0;
+            if (consumed) *consumed = pos;
+            return 0;
+        }
         uint64_t a[2] = {0, 0};
         for (int j = 0; j < 16; j++)
             a[j >> 3] |= (uint64_t)stream[pos + j] << (8 * (j & 7));
