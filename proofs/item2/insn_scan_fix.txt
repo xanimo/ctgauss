@@ -1,0 +1,20 @@
+clang-O1-l32-baron                 variable-time: [] mul/imul/mulx: 8 calls: ctgauss_pair-0x4 memset-0x4 
+clang-O1-l64-baron                 variable-time: [] mul/imul/mulx: 9 calls: ctgauss_pair-0x4 memset-0x4 
+clang-O2-l32-baron                 variable-time: [] mul/imul/mulx: 47 calls: ctgauss_pair-0x4 memset-0x4 
+clang-O2-l64-baron                 variable-time: [] mul/imul/mulx: 81 calls: ctgauss_pair-0x4 memset-0x4 
+clang-O2-marchx86-64-v3-l32-baron  variable-time: [] mul/imul/mulx: 47 calls: ctgauss_pair-0x4 memset-0x4 
+clang-O2-marchx86-64-v3-l64-baron  variable-time: [] mul/imul/mulx: 81 calls: ctgauss_pair-0x4 memset-0x4 
+clang-O3-l32-baron                 variable-time: [] mul/imul/mulx: 71 calls: ctgauss_pair-0x4 memset-0x4 
+clang-O3-l64-baron                 variable-time: [] mul/imul/mulx: 48 calls: ctgauss_pair-0x4 memset-0x4 
+clang-Os-l32-baron                 variable-time: [] mul/imul/mulx: 5 calls: ctgauss_pair-0x4 memset-0x4 
+clang-Os-l64-baron                 variable-time: [] mul/imul/mulx: 6 calls: ctgauss_pair-0x4 memset-0x4 
+gcc-O1-l32-baron                   variable-time: [] mul/imul/mulx: 1 calls: __stack_chk_fail-0x4 ctgauss_pair-0x4 memset-0x4 
+gcc-O1-l64-baron                   variable-time: [] mul/imul/mulx: 1 calls: __stack_chk_fail-0x4 ctgauss_pair-0x4 memset-0x4 
+gcc-O2-l32-baron                   variable-time: [] mul/imul/mulx: 7 calls: __stack_chk_fail-0x4 memset-0x4 
+gcc-O2-l64-baron                   variable-time: [] mul/imul/mulx: 10 calls: __stack_chk_fail-0x4 memset-0x4 
+gcc-O2-marchx86-64-v3-l32-baron    variable-time: [] mul/imul/mulx: 7 calls: __stack_chk_fail-0x4 memset-0x4 
+gcc-O2-marchx86-64-v3-l64-baron    variable-time: [] mul/imul/mulx: 10 calls: __stack_chk_fail-0x4 memset-0x4 
+gcc-O3-l32-baron                   variable-time: [] mul/imul/mulx: 52 calls: __stack_chk_fail-0x4 memset-0x4 
+gcc-O3-l64-baron                   variable-time: [] mul/imul/mulx: 78 calls: __stack_chk_fail-0x4 memset-0x4 
+gcc-Os-l32-baron                   variable-time: [] mul/imul/mulx: 1 calls: __stack_chk_fail-0x4 ctgauss_pair-0x4 
+gcc-Os-l64-baron                   variable-time: [] mul/imul/mulx: 1 calls: __stack_chk_fail-0x4 ctgauss_pair-0x4 

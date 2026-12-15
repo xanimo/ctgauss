@@ -1,0 +1,10 @@
+name = "ctgauss"
+defaultTargets = ["Ctgauss"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "55067106fd95a16f56d55591cf4cb0804a52a048"
+
+[[lean_lib]]
+name = "Ctgauss"

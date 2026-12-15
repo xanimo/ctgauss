@@ -1,0 +1,8 @@
+*.log
+*.gb
+bin/
+logs/
+memcheck/
+inst/
+src_nobarrier/
+.lake/

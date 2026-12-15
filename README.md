@@ -10,7 +10,7 @@ int ctgauss_from_stream(const uint8_t* stream, size_t len, unsigned int lg_sigma
 
 `ctgauss_pair` takes two signed 64-bit integers which are read as x = a * 2^-63, and returns 1 with `out[i] = floor(f * xi + 1/2)` if 0 < x0^2 + x1^2 < 1. `ctgauss_from_stream` reads 16-byte attempts, each two little-endian int64, until n samples are accepted. rejected attempts cost the same as accepted ones but the number of rejections is visible, which is the usual position for rejection sampling from an xof.
 
-the output equals the correctly rounded real value unless that value lies within 2^-128 + 2^-149 of a half-integer. that bound is proved in lean 4 with mathlib, from the integer facts about the c code that cbmc checks; the old figure of 2^-127 was loose but not wrong.
+the output equals the correctly rounded real value unless that value lies within 2^-128 + 2^-149 of a half-integer. that bound is proved in lean 4 with mathlib, from the integer facts about the c code that cbmc checks; the old figure of 2^-127 was loose but not wrong. the proofs and the scripts that rerun them are in `proofs/`.
 
 ```
 make check      # 63 vectors generated with mpmath at 256 bits
