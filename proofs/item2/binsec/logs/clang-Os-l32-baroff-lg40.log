@@ -1,0 +1,34 @@
+[checkct:result] Instruction 0x401a55 has control flow leak (0.118s)
+[sse:info] SMT queries
+             Preprocessing simplifications
+               total          136
+               sat            136
+               unsat          0
+               time           0.01
+             
+             Satisfiability queries
+               total          7
+               sat            7
+               unsat          0
+               unknown        0
+               time           611.35
+               average        87.34
+             
+           Exploration
+             total paths                      8
+             completed/cut paths              2
+             pending paths                    6
+             discontinued paths               0
+             failed assertions                0
+             branching points                 104902
+             max path depth                   495366
+             visited instructions (unrolled)  988879
+             visited instructions (static)    860
+             
+           
+[checkct:result] Program status is : insecure (613.004)
+[checkct:info] 2 visited paths covering 860 instructions
+[checkct:info] 105022 / 105023 control flow checks pass
+[checkct:info] 284249 / 284249 memory access checks pass
+[checkct:warning] Exploration is incomplete:
+                  - timeout has left (at least) 6 pending paths (-sse-timeout)

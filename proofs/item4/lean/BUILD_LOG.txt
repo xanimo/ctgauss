@@ -1,0 +1,32 @@
+$ lean --version
+Lean (version 4.37.0-rc2, x86_64-unknown-linux-gnu, commit 97c12b4b3a30da846df0acb6ea9bedffa21428ea, Release)
+$ git -C .lake/packages/mathlib rev-parse HEAD
+55067106fd95a16f56d55591cf4cb0804a52a048
+$ lake build
+⚠ [18431/18445] Built Ctgauss.Series (191s)
+⚠ [18432/18445] Ran Ctgauss.Series:irArts
+⚠ [18433/18445] Built Ctgauss.Horner (4.2s)
+⚠ [18434/18445] Ran Ctgauss.Horner:irArts
+⚠ [18435/18445] Built Ctgauss.SeriesResult (40s)
+⚠ [18436/18445] Ran Ctgauss.SeriesResult:irArts
+⚠ [18437/18445] Built Ctgauss.NegLog (14s)
+warning: Ctgauss/NegLog.lean:145:34: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+⚠ [18438/18445] Ran Ctgauss.NegLog:irArts
+⚠ [18439/18445] Built Ctgauss.Final (9.0s)
+⚠ [18440/18445] Ran Ctgauss.Final:irArts
+⚠ [18441/18445] Built Ctgauss.Main (2.1s)
+⚠ [18442/18445] Ran Ctgauss.Main:irArts
+⚠ [18443/18445] Built Ctgauss (1.9s)
+⚠ [18444/18445] Ran Ctgauss:irArts
+Build completed successfully (18445 jobs).
+$ lake env lean Check.lean
+'Ctgauss.series_result' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ctgauss.LN2_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ctgauss.neg_log_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ctgauss.output_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ctgauss.ctgauss_pair_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+$ grep -rn 'sorry\|admit\|native_decide\|^axiom' Ctgauss Ctgauss.lean
+(no matches)

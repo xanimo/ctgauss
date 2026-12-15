@@ -1,0 +1,33 @@
+[checkct:result] Instruction 0x403ccf has control flow leak (1.397s)
+[sse:info] Empty path worklist: halting ...
+[sse:info] SMT queries
+             Preprocessing simplifications
+               total          7
+               sat            7
+               unsat          0
+               time           0.00
+             
+             Satisfiability queries
+               total          1
+               sat            1
+               unsat          0
+               unknown        0
+               time           0.06
+               average        0.06
+             
+           Exploration
+             total paths                      2
+             completed/cut paths              2
+             pending paths                    0
+             discontinued paths               0
+             failed assertions                0
+             branching points                 2677
+             max path depth                   286550
+             visited instructions (unrolled)  286579
+             visited instructions (static)    2455
+             
+           
+[checkct:result] Program status is : insecure (1.464)
+[checkct:info] 2 visited paths covering 2455 instructions
+[checkct:info] 2682 / 2683 control flow checks pass
+[checkct:info] 69224 / 69224 memory access checks pass

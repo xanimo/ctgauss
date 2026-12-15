@@ -1,7 +1,7 @@
 *.log
+!item2/binsec/logs/*.log
 *.gb
 bin/
-logs/
 memcheck/
 inst/
 src_nobarrier/

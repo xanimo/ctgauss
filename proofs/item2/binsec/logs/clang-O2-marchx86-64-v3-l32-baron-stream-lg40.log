@@ -1,0 +1,33 @@
+[checkct:result] Instruction 0x40322c has control flow leak (1.128s)
+[sse:info] Empty path worklist: halting ...
+[sse:info] SMT queries
+             Preprocessing simplifications
+               total          61
+               sat            61
+               unsat          0
+               time           0.00
+             
+             Satisfiability queries
+               total          1
+               sat            1
+               unsat          0
+               unknown        0
+               time           0.02
+               average        0.02
+             
+           Exploration
+             total paths                      2
+             completed/cut paths              2
+             pending paths                    0
+             discontinued paths               0
+             failed assertions                0
+             branching points                 2676
+             max path depth                   180744
+             visited instructions (unrolled)  180770
+             visited instructions (static)    1574
+             
+           
+[checkct:result] Program status is : insecure (1.154)
+[checkct:info] 2 visited paths covering 1574 instructions
+[checkct:info] 2735 / 2736 control flow checks pass
+[checkct:info] 40414 / 40414 memory access checks pass

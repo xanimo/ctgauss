@@ -1,0 +1,38 @@
+[checkct:result] Instruction 0x401a4b has control flow leak (0.407s)
+[checkct:result] Instruction 0x401a5c has control flow leak (0.424s)
+[checkct:result] Instruction 0x401a6d has control flow leak (0.683s)
+[checkct:result] Instruction 0x401a7e has control flow leak (1.312s)
+[checkct:result] Instruction 0x401a8f has control flow leak (4.571s)
+[checkct:result] Instruction 0x401aa8 has control flow leak (5.331s)
+[sse:info] Empty path worklist: halting ...
+[sse:info] SMT queries
+             Preprocessing simplifications
+               total          128
+               sat            128
+               unsat          0
+               time           0.09
+             
+             Satisfiability queries
+               total          67
+               sat            67
+               unsat          0
+               unknown        0
+               time           15.87
+               average        0.24
+             
+           Exploration
+             total paths                      64
+             completed/cut paths              64
+             pending paths                    0
+             discontinued paths               0
+             failed assertions                0
+             branching points                 135328
+             max path depth                   132295
+             visited instructions (unrolled)  8371121
+             visited instructions (static)    1259
+             
+           
+[checkct:result] Program status is : insecure (33.688)
+[checkct:info] 64 visited paths covering 1259 instructions
+[checkct:info] 135329 / 135335 control flow checks pass
+[checkct:info] 1387204 / 1387204 memory access checks pass

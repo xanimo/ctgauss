@@ -1,0 +1,33 @@
+[checkct:result] Instruction 0x402bae has control flow leak (0.964s)
+[sse:info] Empty path worklist: halting ...
+[sse:info] SMT queries
+             Preprocessing simplifications
+               total          64
+               sat            64
+               unsat          0
+               time           0.00
+             
+             Satisfiability queries
+               total          1
+               sat            1
+               unsat          0
+               unknown        0
+               time           0.01
+               average        0.01
+             
+           Exploration
+             total paths                      2
+             completed/cut paths              2
+             pending paths                    0
+             discontinued paths               0
+             failed assertions                0
+             branching points                 23409
+             max path depth                   318935
+             visited instructions (unrolled)  318963
+             visited instructions (static)    1428
+             
+           
+[checkct:result] Program status is : insecure (0.975)
+[checkct:info] 2 visited paths covering 1428 instructions
+[checkct:info] 23471 / 23472 control flow checks pass
+[checkct:info] 86816 / 86816 memory access checks pass

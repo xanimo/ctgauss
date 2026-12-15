@@ -1,0 +1,33 @@
+[checkct:result] Instruction 0x40380f has control flow leak (0.843s)
+[sse:info] Empty path worklist: halting ...
+[sse:info] SMT queries
+             Preprocessing simplifications
+               total          7
+               sat            7
+               unsat          0
+               time           0.00
+             
+             Satisfiability queries
+               total          1
+               sat            1
+               unsat          0
+               unknown        0
+               time           0.01
+               average        0.01
+             
+           Exploration
+             total paths                      2
+             completed/cut paths              2
+             pending paths                    0
+             discontinued paths               0
+             failed assertions                0
+             branching points                 2252
+             max path depth                   184891
+             visited instructions (unrolled)  184920
+             visited instructions (static)    2171
+             
+           
+[checkct:result] Program status is : insecure (0.854)
+[checkct:info] 2 visited paths covering 2171 instructions
+[checkct:info] 2257 / 2258 control flow checks pass
+[checkct:info] 45513 / 45513 memory access checks pass
