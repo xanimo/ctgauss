@@ -279,7 +279,7 @@ int ctgauss_pair(int64_t a0, int64_t a1, unsigned int lg_sigma2, int64_t out[2])
     out[0] = out[1] = 0;
     if (lg_sigma2 > CTGAUSS_MAX_LG_SIGMA2) return 0;
 
-    const uint64_t in[2] = {(uint64_t)a0, (uint64_t)a1};
+    uint64_t in[2] = {(uint64_t)a0, (uint64_t)a1};
     limb neg[2], sq[2][N128], S[N128];
     for (int i = 0; i < 2; i++) {
         const uint64_t sign = 0 - (in[i] >> 63);
@@ -347,6 +347,7 @@ int ctgauss_pair(int64_t a0, int64_t a1, unsigned int lg_sigma2, int64_t out[2])
     }
 
     const int ok = accept != 0;
+    WIPE(in);
     WIPE(neg);
     WIPE(sq);
     WIPE(S);
