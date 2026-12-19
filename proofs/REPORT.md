@@ -69,6 +69,8 @@ stream harness (one secret 16-byte attempt):
   vpmaskmovd build
 ```
 
+the unknown build has two vpmaskmovd, both in ctgauss_pair from the loop of `shl` at src/ctgauss.c:125-126. both masks are constants loaded from .rodata and both addresses are rsp-relative, so neither depends on the inputs. valgrind exits 0 on that build. the commands and output are in item2/vpmaskmovd.txt.
+
 a typical secure run is gcc -O2, 64-bit limbs, lg 40:
 
 ```

@@ -1,0 +1,29 @@
+$ gcc --version | head -1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+$ gcc -g -std=c99 -O2 -march=x86-64-v3 -U__SIZEOF_INT128__ -Iinclude -c src/ctgauss.c -o $T/v3.o
+$ objdump -d -l $T/v3.o | awk '/ctgauss.c:[0-9]+/ {l=$0} /vpmaskmov/ {print l; print}'
+src/ctgauss.c:126 (discriminator 1)
+     599:	c4 e2 6d 8c 84 24 f0 	vpmaskmovd 0xf0(%rsp),%ymm2,%ymm0
+src/ctgauss.c:125 (discriminator 1)
+     5c5:	c4 e2 4d 8c b4 24 f4 	vpmaskmovd 0xf4(%rsp),%ymm6,%ymm6
+$ objdump -dr --no-show-raw-insn $T/v3.o | grep -A1 -E '^ +(589|5b1):'
+     589:	vmovdqa 0x0(%rip),%ymm2        # 591 <ctgauss_pair.part.0.constprop.0+0x321>
+			58d: R_X86_64_PC32	.LC1-0x4
+--
+     5b1:	vmovdqa 0x0(%rip),%ymm6        # 5b9 <ctgauss_pair.part.0.constprop.0+0x349>
+			5b5: R_X86_64_PC32	.LC0-0x4
+$ objdump -s -j .rodata.cst32 $T/v3.o | tail -n +4
+Contents of section .rodata.cst32:
+ 0000 00000000 00000000 00000000 ffffffff  ................
+ 0010 ffffffff ffffffff ffffffff ffffffff  ................
+ 0020 00000000 00000000 00000000 00000000  ................
+ 0030 ffffffff ffffffff ffffffff ffffffff  ................
+ 0040 00000000 00000000 00000000 ffffffff  ................
+ 0050 00000000 00000000 00000000 00000000  ................
+$ gcc -g -std=c99 -O2 -march=x86-64-v3 -U__SIZEOF_INT128__ -Iinclude -DCT_CHECK test/harness.c src/ctgauss.c -o $T/harness_ct
+$ objdump -d $T/harness_ct | grep -c vpmaskmov
+2
+$ valgrind --version
+valgrind-3.22.0
+$ valgrind -q --error-exitcode=1 $T/harness_ct < test/ct_inputs.txt > /dev/null; echo $?
+0
