@@ -1,5 +1,5 @@
 /-
-ctgauss item 4, part 5: from |L - Lambda 2^256| < 160 to the output.
+ctgauss item 4, part 5: from |L - Lambda 2^256| < 288 to the output.
 q = floor(sq k L / (6 S)) (divide, item 3), R = isqrt q (isqrt, item 3),
 out = (R + 2^127) >> 128 for a >= 0 and -((R + 2^127 - 1) >> 128) for a < 0 (pair.c glue, CBMC).
 -/
@@ -128,8 +128,8 @@ lemma scale_close {q V Bv E : ℝ} (hB : 0 < Bv) (h1 : q - V * Bv ≤ E) (h2 : V
   · rw [div_sub' hB.ne', div_le_div_iff_of_pos_right hB]; linarith
   · rw [sub_div' hB.ne', div_le_div_iff_of_pos_right hB]; linarith
 
-lemma cL_close {c L Λ Bv : ℝ} (hc0 : 0 ≤ c) (hc : c ≤ 2 ^ 97) (hL : |L - Λ * Bv| < 160) :
-    |c * L - c * Λ * Bv| ≤ 2 ^ 97 * 160 := by
+lemma cL_close {c L Λ Bv : ℝ} (hc0 : 0 ≤ c) (hc : c ≤ 2 ^ 97) (hL : |L - Λ * Bv| < 288) :
+    |c * L - c * Λ * Bv| ≤ 2 ^ 97 * 288 := by
   rw [show c * L - c * Λ * Bv = c * (L - Λ * Bv) by ring, abs_mul, abs_of_nonneg hc0]
   exact mul_le_mul hc hL.le (abs_nonneg _) (by positivity)
 
@@ -141,14 +141,14 @@ lemma rho_sq {R q : ℕ} {H : ℝ} (hH : 0 < H) (h1 : R ^ 2 ≤ q) (h2 : q < (R 
   · rw [div_pow]; exact div_le_div_of_nonneg_right a1 (by positivity)
   · rw [← add_div, div_pow]; exact div_lt_div_of_pos_right a2 (by positivity)
 
-lemma Lambda_range {S : ℕ} (hS0 : 0 < S) (hS1 : (S : ℝ) < 2 ^ 126) :
-    0 ≤ -log ((S : ℝ) / 2 ^ 126) ∧ -log ((S : ℝ) / 2 ^ 126) ≤ 88 := by
+lemma Lambda_range {S : ℕ} (hS0 : 0 < S) (hS1 : (S : ℝ) < 2 ^ 254) :
+    0 ≤ -log ((S : ℝ) / 2 ^ 254) ∧ -log ((S : ℝ) / 2 ^ 254) ≤ 177 := by
   have hSr : (0 : ℝ) < S := by exact_mod_cast hS0
   constructor
   · rw [neg_nonneg]; apply Real.log_nonpos (by positivity)
     rw [div_le_one (by positivity)]; exact hS1.le
   · have hS1' : (1 : ℝ) ≤ S := by exact_mod_cast hS0
-    have : -log ((S : ℝ) / 2 ^ 126) = 126 * log 2 - log S := by
+    have : -log ((S : ℝ) / 2 ^ 254) = 254 * log 2 - log S := by
       rw [Real.log_div (by positivity) (by positivity), Real.log_pow]; push_cast; ring
     rw [this]
     have := Real.log_nonneg hS1'
@@ -171,22 +171,22 @@ lemma R_range {R q : ℕ} (hq : (q : ℝ) < 2 ^ 380) (hR : R ^ 2 ≤ q) : R < 2 
   have a4 : (2 : ℝ) ^ 380 ≤ q := by rw [← a3]; exact a1.trans a2
   exact absurd hq (not_lt.mpr a4)
 
-lemma eps_facts {ε : ℝ} (h : ε = (2 ^ 97 * 160 + 1) / 2 ^ 256) :
-    0 ≤ ε ∧ ε ≤ 1 / 1000 ∧ 4 * ε ≤ 1 / 2 ^ 149 := by
+lemma eps_facts {ε : ℝ} (h : ε = (2 ^ 97 * 288 + 1) / 2 ^ 256) :
+    0 ≤ ε ∧ ε ≤ 1 / 1000 ∧ 4 * ε ≤ 1 / 2 ^ 148 := by
   subst h; refine ⟨by positivity, by norm_num, by norm_num⟩
 
 set_option maxHeartbeats 4000000 in
-/-- The output theorem. Lambda = -ln(S / 2^126) and u = |v| = sqrt(K x^2 Lambda / s) with
-    K = k/6 and x^2/s = sq/S. If u is at least 2^-128 + 2^-149 from every half-integer, the
+/-- The output theorem. Lambda = -ln(S / 2^254) and u = |v| = sqrt(K x^2 Lambda / s) with
+    K = k/6 and x^2/s = sq/S. If u is at least 2^-128 + 2^-148 from every half-integer, the
     code's outputs for a >= 0 and for a < 0 are floor(u + 1/2) and floor(-u + 1/2). Also q fits
     the 384 bits isqrt reads, and R < 2^190 (the bound the pair.c glue proof assumed). -/
-theorem output_correct (S sq k L lg : ℕ) (hlg : lg ≤ 96) (hS0 : 0 < S) (hS1 : S < 2 ^ 126)
+theorem output_correct (S sq k L lg : ℕ) (hlg : lg ≤ 96) (hS0 : 0 < S) (hS1 : S < 2 ^ 254)
     (hsq : sq ≤ S) (hk : k = 3 * 2 ^ (lg + 2) - 1)
-    (hL : |(L : ℝ) - (-log ((S : ℝ) / 2 ^ 126)) * B| < 160) :
+    (hL : |(L : ℝ) - (-log ((S : ℝ) / 2 ^ 254)) * B| < 288) :
     let q := sq * k * L / (6 * S)
     let R := Nat.sqrt q
-    let u := Real.sqrt ((k : ℝ) / 6 * ((sq : ℝ) / S) * (-log ((S : ℝ) / 2 ^ 126)))
-    let δ : ℝ := 1 / 2 ^ 128 + 1 / 2 ^ 149
+    let u := Real.sqrt ((k : ℝ) / 6 * ((sq : ℝ) / S) * (-log ((S : ℝ) / 2 ^ 254)))
+    let δ : ℝ := 1 / 2 ^ 128 + 1 / 2 ^ 148
     q < 2 ^ 384 ∧ R < 2 ^ 190 ∧
       ((∀ h : ℤ, δ ≤ |u - (h + 1 / 2)|) →
         (((R + 2 ^ 127) / 2 ^ 128 : ℕ) : ℤ) = ⌊u + 1 / 2⌋ ∧
@@ -195,11 +195,11 @@ theorem output_correct (S sq k L lg : ℕ) (hlg : lg ≤ 96) (hS0 : 0 < S) (hS1 
   have hBH : (B : ℝ) = ((2 : ℝ) ^ 128) ^ 2 := by unfold B; norm_num
   have hBp : (0 : ℝ) < B := B_pos
   have hSr : (0 : ℝ) < S := by exact_mod_cast hS0
-  have hS1r : (S : ℝ) < 2 ^ 126 := by
+  have hS1r : (S : ℝ) < 2 ^ 254 := by
     have := Nat.cast_lt (α := ℝ) |>.mpr hS1
     rwa [Nat.cast_pow, Nat.cast_ofNat] at this
   obtain ⟨hΛ0, hΛ88⟩ := Lambda_range hS0 hS1r
-  set Λ : ℝ := -log ((S : ℝ) / 2 ^ 126) with hΛ
+  set Λ : ℝ := -log ((S : ℝ) / 2 ^ 254) with hΛ
   have hk6 := k_range hlg hk
   have hk0 : (0 : ℝ) ≤ (k : ℝ) / 6 := by positivity
   have hc1 : (sq : ℝ) / S ≤ 1 := by rw [div_le_one hSr]; exact_mod_cast hsq
@@ -222,28 +222,28 @@ theorem output_correct (S sq k L lg : ℕ) (hlg : lg ≤ 96) (hS0 : 0 < S) (hS1 
   rw [show c * Λ * B = V * B by rw [hV]] at hcl
   obtain ⟨e1, e2⟩ := q_close q1 q2 hcl
   obtain ⟨f1, f2⟩ := scale_close hBp e1 e2
-  set ε : ℝ := (2 ^ 97 * 160 + 1) / 2 ^ 256 with hεdef
+  set ε : ℝ := (2 ^ 97 * 288 + 1) / 2 ^ 256 with hεdef
   obtain ⟨hε0, hε1, h4ε⟩ := eps_facts hεdef
-  have hEB : (2 ^ 97 * 160 + 1) / (B : ℝ) = ε := by
+  have hEB : (2 ^ 97 * 288 + 1) / (B : ℝ) = ε := by
     rw [hεdef, hBH]; norm_num
   rw [hEB] at f1 f2
   rw [← hu2] at f1 f2
   -- ranges
-  have hVmax : V ≤ 2 ^ 97 * 88 := by rw [hV]; exact mul_le_mul hc hΛ88 hΛ0 (by positivity)
+  have hVmax : V ≤ 2 ^ 97 * 177 := by rw [hV]; exact mul_le_mul hc hΛ88 hΛ0 (by positivity)
   have hq380 : ((q : ℕ) : ℝ) < 2 ^ 380 := by
-    have hQ : ((q : ℕ) : ℝ) / B ≤ 2 ^ 97 * 88 + 1 / 1000 := by rw [hu2] at f1; linarith
+    have hQ : ((q : ℕ) : ℝ) / B ≤ 2 ^ 97 * 177 + 1 / 1000 := by rw [hu2] at f1; linarith
     rw [div_le_iff₀ hBp, hBH] at hQ
-    have b1 : (2 ^ 97 * 88 + 1 / 1000 : ℝ) ≤ 2 ^ 104 := by
-      have : (2 : ℝ) ^ 104 = 2 ^ 97 * 128 := by rw [show (104 : ℕ) = 97 + 7 by rfl, pow_add]; norm_num
+    have b1 : (2 ^ 97 * 177 + 1 / 1000 : ℝ) ≤ 2 ^ 105 := by
+      have : (2 : ℝ) ^ 105 = 2 ^ 97 * 256 := by rw [show (105 : ℕ) = 97 + 8 by rfl, pow_add]; norm_num
       rw [this]; have : (0 : ℝ) < 2 ^ 97 := by positivity
       nlinarith
-    have b2 : (2 : ℝ) ^ 104 * ((2 : ℝ) ^ 128) ^ 2 = 2 ^ 360 := by rw [← pow_mul, ← pow_add]
-    have b3 : (2 : ℝ) ^ 360 < 2 ^ 380 := pow_lt_pow_right₀ (by norm_num) (by norm_num)
-    have b4 : (2 ^ 97 * 88 + 1 / 1000 : ℝ) * ((2 : ℝ) ^ 128) ^ 2 ≤ 2 ^ 104 * ((2 : ℝ) ^ 128) ^ 2 :=
+    have b2 : (2 : ℝ) ^ 105 * ((2 : ℝ) ^ 128) ^ 2 = 2 ^ 361 := by rw [← pow_mul, ← pow_add]
+    have b3 : (2 : ℝ) ^ 361 < 2 ^ 380 := pow_lt_pow_right₀ (by norm_num) (by norm_num)
+    have b4 : (2 ^ 97 * 177 + 1 / 1000 : ℝ) * ((2 : ℝ) ^ 128) ^ 2 ≤ 2 ^ 105 * ((2 : ℝ) ^ 128) ^ 2 :=
       mul_le_mul_of_nonneg_right b1 (by positivity)
-    calc ((q : ℕ) : ℝ) ≤ (2 ^ 97 * 88 + 1 / 1000 : ℝ) * ((2 : ℝ) ^ 128) ^ 2 := hQ
-      _ ≤ 2 ^ 104 * ((2 : ℝ) ^ 128) ^ 2 := b4
-      _ = 2 ^ 360 := b2
+    calc ((q : ℕ) : ℝ) ≤ (2 ^ 97 * 177 + 1 / 1000 : ℝ) * ((2 : ℝ) ^ 128) ^ 2 := hQ
+      _ ≤ 2 ^ 105 * ((2 : ℝ) ^ 128) ^ 2 := b4
+      _ = 2 ^ 361 := b2
       _ < 2 ^ 380 := b3
   have hRsq := Nat.sqrt_le' q
   have hRlt := Nat.lt_succ_sqrt' q
@@ -265,8 +265,8 @@ theorem output_correct (S sq k L lg : ℕ) (hlg : lg ≤ 96) (hS0 : 0 < S) (hS1 
   by_cases hu4 : 1 / 4 ≤ u
   · obtain ⟨c1, c2⟩ := sqrt_close (gap := 1 / 2 ^ 128) hu4 hε0 hε1 (by positivity) (by norm_num)
       hρ0 f1 f2 hρ1 hρ2
-    have hδ : δ = 1 / 2 ^ 128 + 1 / 2 ^ 149 := rfl
-    have hg : (0 : ℝ) < 1 / 2 ^ 149 := by positivity
+    have hδ : δ = 1 / 2 ^ 128 + 1 / 2 ^ 148 := rfl
+    have hg : (0 : ℝ) < 1 / 2 ^ 148 := by positivity
     have hg2 : (0 : ℝ) < 1 / 2 ^ 128 := by positivity
     have k1 : -δ < ρ - u := by rw [hδ]; linarith
     have k2 : ρ - u < δ := by rw [hδ]; exact lt_of_le_of_lt (c2.trans h4ε) (lt_add_of_pos_left _ hg2)

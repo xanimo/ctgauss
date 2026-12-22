@@ -20,13 +20,13 @@
              pending paths                    0
              discontinued paths               0
              failed assertions                0
-             branching points                 2665
-             max path depth                   286420
-             visited instructions (unrolled)  286420
-             visited instructions (static)    2296
+             branching points                 3151
+             max path depth                   402895
+             visited instructions (unrolled)  402895
+             visited instructions (static)    2729
              
            
-[checkct:result] Program status is : secure (1.273)
-[checkct:info] 1 visited path covering 2296 instructions
-[checkct:info] 2669 / 2669 control flow checks pass
-[checkct:info] 69145 / 69145 memory access checks pass
+[checkct:result] Program status is : secure (5.155)
+[checkct:info] 1 visited path covering 2729 instructions
+[checkct:info] 3155 / 3155 control flow checks pass
+[checkct:info] 101763 / 101763 memory access checks pass

@@ -1,4 +1,4 @@
-/* Reads "lg a0 a1" lines and prints "v0 v1" or "R". With -DCT_CHECK the
+/* Reads "lg a0lo a0hi a1lo a1hi" lines and prints "v0 v1" or "R". With -DCT_CHECK the
  * inputs are marked undefined so valgrind reports any dependence on them. */
 #include "ctgauss.h"
 
@@ -12,12 +12,12 @@
 int main(void)
 {
     unsigned lg;
-    int64_t a0, a1;
-    while (scanf("%u %" SCNd64 " %" SCNd64, &lg, &a0, &a1) == 3) {
+    uint64_t a0[2], a1[2];
+    while (scanf("%u %" SCNu64 " %" SCNu64 " %" SCNu64 " %" SCNu64, &lg, &a0[0], &a0[1], &a1[0], &a1[1]) == 5) {
         int64_t v[2];
 #ifdef CT_CHECK
-        VALGRIND_MAKE_MEM_UNDEFINED(&a0, sizeof(a0));
-        VALGRIND_MAKE_MEM_UNDEFINED(&a1, sizeof(a1));
+        VALGRIND_MAKE_MEM_UNDEFINED(a0, sizeof(a0));
+        VALGRIND_MAKE_MEM_UNDEFINED(a1, sizeof(a1));
 #endif
         int ok = ctgauss_pair(a0, a1, lg, v);
 #ifdef CT_CHECK

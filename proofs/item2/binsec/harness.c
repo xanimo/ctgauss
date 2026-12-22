@@ -4,7 +4,7 @@
 #include "ctgauss.h"
 #include <stddef.h>
 #include <stdlib.h>
-int64_t a0, a1;
+uint64_t a0[2], a1[2];
 int64_t out[2];
 void* memset(void* d, int c, size_t n) { volatile unsigned char* p = d; while (n--) *p++ = (unsigned char)c; return d; }
 void* memcpy(void* d, const void* s, size_t n) { unsigned char* p = d; const unsigned char* q = s; while (n--) *p++ = *q++; return d; }

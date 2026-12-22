@@ -1,8 +1,8 @@
 [sse:info] Empty path worklist: halting ...
 [sse:info] SMT queries
              Preprocessing simplifications
-               total          6997
-               sat            6997
+               total          7768
+               sat            7768
                unsat          0
                time           0.00
              
@@ -20,13 +20,13 @@
              pending paths                    0
              discontinued paths               0
              failed assertions                0
-             branching points                 62430
-             max path depth                   708295
-             visited instructions (unrolled)  708295
-             visited instructions (static)    1104
+             branching points                 84039
+             max path depth                   944652
+             visited instructions (unrolled)  944652
+             visited instructions (static)    1109
              
            
-[checkct:result] Program status is : secure (1.376)
-[checkct:info] 1 visited path covering 1104 instructions
-[checkct:info] 69427 / 69427 control flow checks pass
-[checkct:info] 172904 / 172904 memory access checks pass
+[checkct:result] Program status is : secure (3.443)
+[checkct:info] 1 visited path covering 1109 instructions
+[checkct:info] 91807 / 91807 control flow checks pass
+[checkct:info] 231331 / 231331 memory access checks pass

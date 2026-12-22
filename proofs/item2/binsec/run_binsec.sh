@@ -1,12 +1,13 @@
 #!/bin/sh
 # Item 2 with Binsec/Rel 0.11.3 (checkct) and Bitwuzla 0.11.1.
 # usage: ./run_binsec.sh /path/to/ctgauss [lg list]    (default: every lg in 0..96)
+# TIMEOUT=600 stops a run after that many seconds and leaves its status empty.
 CTG=${1:?ctgauss checkout}; LGS=${2:-$(seq 0 96)}; [ -n "$LGS" ] || LGS=$(seq 0 96)
 mkdir -p bin logs
 grep -v '__asm__("" : "+r"(bit) :);' "$CTG/src/ctgauss.c" > ctgauss_nobarrier.c
 cp "$CTG/src/recip_table.h" .
 check() {  # $1 binary, $2 script; prints status line and check counts
-  r=$(binsec -sse -checkct -sse-script $2 -smt-solver bitwuzla -sse-depth 1000000000 $1 2>&1 | tee logs/$(basename $1).log)
+  r=$(timeout ${TIMEOUT:-0} binsec -sse -checkct -sse-script $2 -smt-solver bitwuzla -sse-depth 1000000000 $1 2>&1 | tee logs/$(basename $1).log)
   st=$(echo "$r" | grep -o 'Program status is : [a-z]*' | awk '{print $NF}')
   cf=$(echo "$r" | grep -o '[0-9]* / [0-9]* control flow checks pass')
   ma=$(echo "$r" | grep -o '[0-9]* / [0-9]* memory access checks pass')

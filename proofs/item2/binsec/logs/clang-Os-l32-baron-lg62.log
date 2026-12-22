@@ -1,8 +1,9 @@
+[sse:error] Cut path 0 (uninterpreted "KO") @ 0x4019d6
 [sse:info] Empty path worklist: halting ...
 [sse:info] SMT queries
              Preprocessing simplifications
-               total          64
-               sat            64
+               total          0
+               sat            0
                unsat          0
                time           0.00
              
@@ -16,17 +17,18 @@
              
            Exploration
              total paths                      1
-             completed/cut paths              1
+             completed/cut paths              0
              pending paths                    0
-             discontinued paths               0
+             discontinued paths               1
              failed assertions                0
-             branching points                 52559
-             max path depth                   496221
-             visited instructions (unrolled)  496221
-             visited instructions (static)    877
+             branching points                 63
+             max path depth                   701
+             visited instructions (unrolled)  701
+             visited instructions (static)    119
              
            
-[checkct:result] Program status is : secure (1.086)
-[checkct:info] 1 visited path covering 877 instructions
-[checkct:info] 52623 / 52623 control flow checks pass
-[checkct:info] 142268 / 142268 memory access checks pass
+[checkct:result] Program status is : unknown (0.068)
+[checkct:info] 0 visited path covering 119 instructions
+[checkct:info] 63 / 63 control flow checks pass
+[checkct:info] 220 / 220 memory access checks pass
+[checkct:warning] Exploration is incomplete:

@@ -1,9 +1,9 @@
-[checkct:result] Instruction 0x402941 has control flow leak (1.143s)
+[checkct:result] Instruction 0x40294f has control flow leak (2.553s)
 [sse:info] Empty path worklist: halting ...
 [sse:info] SMT queries
              Preprocessing simplifications
-               total          7192
-               sat            7192
+               total          7963
+               sat            7963
                unsat          0
                time           0.00
              
@@ -12,8 +12,8 @@
                sat            1
                unsat          0
                unknown        0
-               time           0.01
-               average        0.01
+               time           0.05
+               average        0.05
              
            Exploration
              total paths                      2
@@ -21,13 +21,13 @@
              pending paths                    0
              discontinued paths               0
              failed assertions                0
-             branching points                 41196
-             max path depth                   522505
-             visited instructions (unrolled)  522534
-             visited instructions (static)    1267
+             branching points                 53452
+             max path depth                   677903
+             visited instructions (unrolled)  677933
+             visited instructions (static)    1259
              
            
-[checkct:result] Program status is : insecure (1.158)
-[checkct:info] 2 visited paths covering 1267 instructions
-[checkct:info] 48386 / 48387 control flow checks pass
-[checkct:info] 116975 / 116975 memory access checks pass
+[checkct:result] Program status is : insecure (2.609)
+[checkct:info] 2 visited paths covering 1259 instructions
+[checkct:info] 61413 / 61414 control flow checks pass
+[checkct:info] 150455 / 150455 memory access checks pass

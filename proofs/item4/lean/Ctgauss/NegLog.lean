@@ -102,14 +102,14 @@ lemma Aof_eq (Z : ℕ) :
 attribute [local irreducible] LN2
 
 set_option maxHeartbeats 4000000 in
-/-- Main lemma of neg_log. M is the mantissa scaled by O (the code has O = 2^254), with
+/-- Main lemma of neg_log. M is the mantissa scaled by O (the code has O = 2^256, with M the shifted S or twice it), with
     3/4 <= M/O < 3/2; s = M / (O 2^e); L = e LN2 + 2A when M < O, else e LN2 - 2A.
-    Then 0 <= L and |L - (-ln s) 2^256| < 160. -/
+    Then 0 <= L and |L - (-ln s) 2^256| < 288. -/
 theorem neg_log_bound (M O e : ℕ) (hO : 0 < O) (hM1 : 3 * O ≤ 4 * M) (hM2 : 2 * M < 3 * O)
-    (he : e ≤ 126) (hehi : M < O → e ≤ 125) (helo : O ≤ M → 1 ≤ e) :
+    (he : e ≤ 254) (hehi : M < O → e ≤ 253) (helo : O ≤ M → 1 ≤ e) :
     let A := Aof (zOf M O)
     let L : ℤ := if M < O then e * LN2 + 2 * A else e * LN2 - 2 * A
-    0 ≤ L ∧ |(L : ℝ) - (-log ((M : ℝ) / (O * 2 ^ e))) * B| < 160 := by
+    0 ≤ L ∧ |(L : ℝ) - (-log ((M : ℝ) / (O * 2 ^ e))) * B| < 288 := by
   intro A L
   have hB := B_pos
   have hOr : (0 : ℝ) < O := by exact_mod_cast hO
@@ -141,7 +141,7 @@ theorem neg_log_bound (M O e : ℕ) (hO : 0 < O) (hM1 : 3 * O ≤ 4 * M) (hM2 : 
     rw [← hA] at s1 s2 s3
     rw [(log_m (M : ℝ) O hOr hMr).2 hhir]
     have hL : (L : ℝ) = e * LN2 + 2 * A := by simp [L, hhi]
-    have he' : (e : ℝ) ≤ 125 := by exact_mod_cast hehi hhi
+    have he' : (e : ℝ) ≤ 253 := by exact_mod_cast hehi hhi
     refine ⟨by simp only [L, hhi, if_true]; positivity, ?_⟩
     rw [hL, abs_lt]
     constructor <;> nlinarith
@@ -162,7 +162,7 @@ theorem neg_log_bound (M O e : ℕ) (hO : 0 < O) (hM1 : 3 * O ≤ 4 * M) (hM2 : 
     rw [(log_m (M : ℝ) O hOr hMr).1 hlor]
     have hL : (L : ℝ) = e * LN2 - 2 * A := by simp [L, hhi]
     have he1 : (1 : ℝ) ≤ e := by exact_mod_cast helo hlo
-    have he' : (e : ℝ) ≤ 126 := by exact_mod_cast he
+    have he' : (e : ℝ) ≤ 254 := by exact_mod_cast he
     refine ⟨?_, ?_⟩
     · have : (0 : ℝ) ≤ L := by
         rw [hL]; nlinarith [mul_le_mul_of_nonneg_right he1 (show (0:ℝ) ≤ LN2 by positivity), hB]

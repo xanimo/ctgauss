@@ -35,7 +35,7 @@ typedef uint64_t dlimb;
 /* limbs of |v| in Q64.128 */
 #define NROOT LIMBS(192)
 /* limbs of a^2 * K * L */
-#define NNUM (2 * N128 + NLOG)
+#define NNUM (N256 + N128 + NLOG)
 
 /* Terms of the atanh series: z^2 < 1/25, so the tail is below 2^-256. */
 #define ATANH_TERMS 55
@@ -43,9 +43,6 @@ typedef uint64_t dlimb;
 /* floor(ln(2) * 2^256) */
 static const limb LN2[N256] = LIMB256(0x8baafa2b, 0x8a0d175b, 0x7298b62d, 0x40f34326,
                                       0x03f2f6af, 0xc9e3b398, 0xd1cf79ab, 0xb17217f7);
-
-/* 1 in Q2.254 */
-static const limb ONE[N256] = LIMB256(0, 0, 0, 0, 0, 0, 0, 0x40000000);
 
 /* floor(2^256 / (2j + 1)) for j >= 1; RECIP[0] is 0 and never read */
 static const limb RECIP[ATANH_TERMS + 1][N256] = {
@@ -202,39 +199,40 @@ static void isqrt(limb* root, const limb* rad)
     WIPE(t);
 }
 
-/* -ln(S / 2^126) in Q8.256 for 0 < S < 2^126 */
+/* -ln(S / 2^254) in Q8.256 for 0 < S < 2^254 */
 static void neg_log(limb* L, const limb* S)
 {
     /* len is the bit length of S */
     limb len = 0;
-    for (int i = 0; i < 128; i++) {
+    for (int i = 0; i < 256; i++) {
         const limb bit = bits_at(S, i) & 1;
         len ^= mask_of(bit) & (len ^ (limb)(i + 1));
     }
 
-    /* N = S << (128 - len), so bit 127 is set */
-    limb N[N256], t[N256];
-    memset(N, 0, sizeof(N));
-    memcpy(N, S, sizeof(limb) * N128);
-    const limb sh = 128 - len;
-    for (int b = 0; b < 7; b++) {
-        shl(t, N, N128, 1u << b);
-        select_limbs(N, mask_of((sh >> b) & 1), t, N, N128);
+    /* N = S << (256 - len), so bit 255 is set */
+    limb N[N256 + 1], t[N256];
+    memcpy(N, S, sizeof(limb) * N256);
+    N[N256] = 0;
+    const limb sh = 256 - len;
+    for (int b = 0; b < 8; b++) {
+        shl(t, N, N256, 1u << b);
+        select_limbs(N, mask_of((sh >> b) & 1), t, N, N256);
     }
 
-    /* S / 2^126 = m * 2^-e with m in [3/4, 3/2), which keeps ln(m) free of cancellation */
-    const limb hi = bits_at(N, 126) & 1;
-    limb e = 127 - len - hi;
+    /* S / 2^254 = m * 2^-e with m in [3/4, 3/2), which keeps ln(m) free of cancellation */
+    const limb hi = bits_at(N, 254) & 1;
+    limb e = 255 - len - hi;
 
-    /* m, |m - 1| and m + 1 in Q2.254 */
-    limb m[N256], num[2 * N256], den[N256 + 1];
-    shl(t, N, N256, 126);
-    shl(m, N, N256, 127);
-    select_limbs(m, mask_of(hi), t, m, N256);
+    /* m = N / one with one = 2^256 if hi, else 2^255. |m - 1| and m + 1 scaled by one. */
+    limb one[N256 + 1], d[N256 + 1], num[2 * N256], den[N256 + 1];
+    memset(one, 0, sizeof(one));
+    one[N256] = hi;
+    one[N256 - 1] = (hi ^ 1) << (LIMB_BITS - 1);
+    sub(d, N, one, N256 + 1);
+    negate(d, mask_of(hi), N256 + 1);
     memset(num, 0, sizeof(num));
-    sub(num + N256, m, ONE, N256);
-    negate(num + N256, mask_of(hi), N256);
-    den[N256] = add(den, m, ONE, N256);
+    memcpy(num + N256, d, sizeof(limb) * N256);
+    add(den, N, one, N256 + 1);
 
     /* z = |m - 1| / (m + 1) in Q0.256, at most 1/5 */
     limb q[2 * N256], z[N256], w[N256], acc[N256];
@@ -263,7 +261,8 @@ static void neg_log(limb* L, const limb* S)
 
     WIPE(N);
     WIPE(t);
-    WIPE(m);
+    WIPE(one);
+    WIPE(d);
     WIPE(num);
     WIPE(den);
     WIPE(q);
@@ -274,32 +273,31 @@ static void neg_log(limb* L, const limb* S)
     len = e = 0;
 }
 
-int ctgauss_pair(int64_t a0, int64_t a1, unsigned int lg_sigma2, int64_t out[2])
+int ctgauss_pair(const uint64_t a0[2], const uint64_t a1[2], unsigned int lg_sigma2, int64_t out[2])
 {
     out[0] = out[1] = 0;
     if (lg_sigma2 > CTGAUSS_MAX_LG_SIGMA2) return 0;
 
-    uint64_t in[2] = {(uint64_t)a0, (uint64_t)a1};
-    limb neg[2], sq[2][N128], S[N128];
+    const uint64_t* const in[2] = {a0, a1};
+    limb neg[2], sq[2][N256], S[N256];
     for (int i = 0; i < 2; i++) {
-        const uint64_t sign = 0 - (in[i] >> 63);
-        const uint64_t mag = (in[i] ^ sign) - sign;
-        limb m[N64];
-        for (int j = 0; j < N64; j++)
-            m[j] = (limb)(mag >> (j * LIMB_BITS));
-        neg[i] = (limb)(in[i] >> 63);
-        mul(sq[i], m, N64, m, N64);
+        limb m[N128];
+        for (int j = 0; j < N128; j++)
+            m[j] = (limb)(in[i][j * LIMB_BITS / 64] >> (j * LIMB_BITS % 64));
+        neg[i] = m[N128 - 1] >> (LIMB_BITS - 1);
+        negate(m, mask_of(neg[i]), N128);
+        mul(sq[i], m, N128, m, N128);
         WIPE(m);
     }
-    add(S, sq[0], sq[1], N128);
+    add(S, sq[0], sq[1], N256);
 
-    /* accept if 0 < S < 2^126; otherwise carry on with S = 1 and a = 0 */
+    /* accept if 0 < S < 2^254; otherwise carry on with S = 1 and a = 0 */
     limb any = 0;
-    for (int j = 0; j < N128; j++)
+    for (int j = 0; j < N256; j++)
         any |= S[j];
-    const limb accept = nonzero(any) & (1 ^ nonzero(bits_at(S, 126) & 3));
+    const limb accept = nonzero(any) & (1 ^ nonzero(bits_at(S, 254) & 3));
     const limb keep = mask_of(accept);
-    for (int j = 0; j < N128; j++) {
+    for (int j = 0; j < N256; j++) {
         S[j] &= keep;
         sq[0][j] &= keep;
         sq[1][j] &= keep;
@@ -310,20 +308,20 @@ int ctgauss_pair(int64_t a0, int64_t a1, unsigned int lg_sigma2, int64_t out[2])
     neg_log(L, S);
 
     /* v^2 = a^2 * (12 * 2^lg - 1) * L / (6 * S) */
-    limb k[N128], den[N128 + 1];
+    limb k[N128], den[N256 + 1];
     const limb three[N128] = {3}, one[N128] = {1};
     shl(k, three, N128, lg_sigma2 + 2);
     sub(k, k, one, N128);
     const limb six = 6;
-    mul(den, S, N128, &six, 1);
+    mul(den, S, N256, &six, 1);
 
     for (int i = 0; i < 2; i++) {
-        limb ak[2 * N128], num[NNUM], q[NNUM], root[NROOT], half[NROOT], tie[NROOT];
-        mul(ak, sq[i], N128, k, N128);
-        mul(num, ak, 2 * N128, L, NLOG);
-        divide(q, num, NNUM, den, N128 + 1);
+        limb ak[N256 + N128], num[NNUM], q[NNUM], root[NROOT], half[NROOT], tie[NROOT];
+        mul(ak, sq[i], N256, k, N128);
+        mul(num, ak, N256 + N128, L, NLOG);
+        divide(q, num, NNUM, den, N256 + 1);
 
-        /* q is v^2 in Q.256 and below 2^360, so root is |v| in Q.128 */
+        /* q is v^2 in Q.256 and below 2^361, so root is |v| in Q.128 */
         isqrt(root, q);
 
         /* floor(v + 1/2), which for v < 0 is -ceil(|v| - 1/2) */
@@ -347,7 +345,6 @@ int ctgauss_pair(int64_t a0, int64_t a1, unsigned int lg_sigma2, int64_t out[2])
     }
 
     const int ok = accept != 0;
-    WIPE(in);
     WIPE(neg);
     WIPE(sq);
     WIPE(S);
@@ -363,20 +360,20 @@ int ctgauss_from_stream(const uint8_t* stream, size_t len, unsigned int lg_sigma
 
     size_t pos = 0;
     for (size_t i = 0; i < n;) {
-        if (len - pos < 16) {
+        if (len - pos < 32) {
             /* public failure: drop the samples already written */
             for (size_t j = 0; j < i; j++)
                 out[j] = 0;
             if (consumed) *consumed = pos;
             return 0;
         }
-        uint64_t a[2] = {0, 0};
-        for (int j = 0; j < 16; j++)
+        uint64_t a[4] = {0, 0, 0, 0};
+        for (int j = 0; j < 32; j++)
             a[j >> 3] |= (uint64_t)stream[pos + j] << (8 * (j & 7));
-        pos += 16;
+        pos += 32;
 
         int64_t v[2];
-        const int ok = ctgauss_pair((int64_t)a[0], (int64_t)a[1], lg_sigma2, v);
+        const int ok = ctgauss_pair(a, a + 2, lg_sigma2, v);
         WIPE(a);
         if (!ok) continue;
         out[i++] = v[0];

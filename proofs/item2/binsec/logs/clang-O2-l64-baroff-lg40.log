@@ -1,38 +1,32 @@
-[checkct:result] Instruction 0x4019ff has control flow leak (0.406s)
-[checkct:result] Instruction 0x401a14 has control flow leak (0.422s)
-[checkct:result] Instruction 0x401a29 has control flow leak (0.663s)
-[checkct:result] Instruction 0x401a3e has control flow leak (1.227s)
-[checkct:result] Instruction 0x401a53 has control flow leak (4.340s)
-[checkct:result] Instruction 0x401a70 has control flow leak (5.024s)
 [sse:info] Empty path worklist: halting ...
 [sse:info] SMT queries
              Preprocessing simplifications
-               total          128
-               sat            128
+               total          7
+               sat            7
                unsat          0
-               time           0.08
+               time           0.00
              
              Satisfiability queries
-               total          67
-               sat            67
+               total          0
+               sat            0
                unsat          0
                unknown        0
-               time           15.17
-               average        0.23
+               time           0.00
+               average        -nan
              
            Exploration
-             total paths                      64
-             completed/cut paths              64
+             total paths                      1
+             completed/cut paths              1
              pending paths                    0
              discontinued paths               0
              failed assertions                0
-             branching points                 135360
-             max path depth                   139341
-             visited instructions (unrolled)  8813296
-             visited instructions (static)    1526
+             branching points                 2767
+             max path depth                   214379
+             visited instructions (unrolled)  214379
+             visited instructions (static)    1656
              
            
-[checkct:result] Program status is : insecure (29.735)
-[checkct:info] 64 visited paths covering 1526 instructions
-[checkct:info] 135361 / 135367 control flow checks pass
-[checkct:info] 1733068 / 1733068 memory access checks pass
+[checkct:result] Program status is : secure (2.100)
+[checkct:info] 1 visited path covering 1656 instructions
+[checkct:info] 2774 / 2774 control flow checks pass
+[checkct:info] 48532 / 48532 memory access checks pass

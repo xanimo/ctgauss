@@ -9,7 +9,7 @@
 
 struct vector {
     unsigned int lg_sigma2;
-    int64_t a0, a1;
+    uint64_t a0[2], a1[2];
     int accept;
     int64_t v0, v1;
 };
@@ -31,7 +31,7 @@ static int failures;
 
 int main(void)
 {
-    uint8_t stream[16 * NVEC];
+    uint8_t stream[32 * NVEC];
     int64_t expected[2 * NVEC], out[2 * NVEC + 2];
     size_t slen = 0, n = 0, consumed = 0, pairs = 0;
 
@@ -42,8 +42,8 @@ int main(void)
         if (ok == v->accept && got[0] == v->v0 && got[1] == v->v1) pairs++;
 
         if (v->lg_sigma2 != 40) continue;
-        const uint64_t a[2] = {(uint64_t)v->a0, (uint64_t)v->a1};
-        for (int j = 0; j < 16; j++)
+        const uint64_t a[4] = {v->a0[0], v->a0[1], v->a1[0], v->a1[1]};
+        for (int j = 0; j < 32; j++)
             stream[slen++] = (uint8_t)(a[j >> 3] >> (8 * (j & 7)));
         if (!v->accept) continue;
         expected[n++] = v->v0;
@@ -68,7 +68,7 @@ int main(void)
     CHECK(!ctgauss_from_stream(NULL, slen, 40, out, 2, NULL));
     CHECK(!ctgauss_from_stream(stream, slen, 40, NULL, 2, NULL));
     out[0] = out[1] = 1;
-    CHECK(!ctgauss_pair(3, -4, CTGAUSS_MAX_LG_SIGMA2 + 1, out) && out[0] == 0 && out[1] == 0);
+    CHECK(!ctgauss_pair(VECTORS[0].a0, VECTORS[0].a1, CTGAUSS_MAX_LG_SIGMA2 + 1, out) && out[0] == 0 && out[1] == 0);
 
     printf("%zu/%zu vectors, %d failures\n", pairs, (size_t)NVEC, failures);
     return failures != 0;

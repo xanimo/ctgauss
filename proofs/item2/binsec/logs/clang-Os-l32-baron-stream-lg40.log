@@ -1,33 +1,34 @@
-[checkct:result] Instruction 0x4025b5 has control flow leak (1.115s)
+[sse:error] Cut path 0 (uninterpreted "KO") @ 0x4019ee
 [sse:info] Empty path worklist: halting ...
 [sse:info] SMT queries
              Preprocessing simplifications
-               total          67
-               sat            67
+               total          0
+               sat            0
                unsat          0
                time           0.00
              
              Satisfiability queries
-               total          1
-               sat            1
+               total          0
+               sat            0
                unsat          0
                unknown        0
-               time           0.03
-               average        0.03
+               time           0.00
+               average        -nan
              
            Exploration
-             total paths                      2
-             completed/cut paths              2
+             total paths                      1
+             completed/cut paths              0
              pending paths                    0
-             discontinued paths               0
+             discontinued paths               1
              failed assertions                0
-             branching points                 52588
-             max path depth                   496478
-             visited instructions (unrolled)  496504
-             visited instructions (static)    971
+             branching points                 101
+             max path depth                   1099
+             visited instructions (unrolled)  1099
+             visited instructions (static)    211
              
            
-[checkct:result] Program status is : insecure (1.142)
-[checkct:info] 2 visited paths covering 971 instructions
-[checkct:info] 52653 / 52654 control flow checks pass
-[checkct:info] 142373 / 142373 memory access checks pass
+[checkct:result] Program status is : unknown (0.110)
+[checkct:info] 0 visited path covering 211 instructions
+[checkct:info] 101 / 101 control flow checks pass
+[checkct:info] 340 / 340 memory access checks pass
+[checkct:warning] Exploration is incomplete:
