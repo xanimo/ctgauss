@@ -1,4 +1,4 @@
-[checkct:result] Instruction 0x401b47 has memory access leak (0.244s)
+[checkct:result] Instruction 0x401b57 has memory access leak (0.316s)
 [sse:info] Empty path worklist: halting ...
 [sse:info] SMT queries
              Preprocessing simplifications
@@ -22,12 +22,12 @@
              discontinued paths               0
              failed assertions                0
              branching points                 41027
-             max path depth                   439699
-             visited instructions (unrolled)  439699
+             max path depth                   439913
+             visited instructions (unrolled)  439913
              visited instructions (static)    1040
              
            
-[checkct:result] Program status is : insecure (2.164)
+[checkct:result] Program status is : insecure (2.440)
 [checkct:info] 1 visited path covering 1040 instructions
 [checkct:info] 41034 / 41034 control flow checks pass
 [checkct:info] 116014 / 116015 memory access checks pass

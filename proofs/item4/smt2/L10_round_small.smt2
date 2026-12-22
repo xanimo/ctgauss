@@ -17,8 +17,8 @@
  (< rho (/ 1.0 2.0)))
 (assert
  (let ((?x169 (+ rho (/ 1.0 2.0))))
- (let ((?x34 (to_real Mo)))
- (<= ?x34 ?x169))))
+ (let ((?x135 (to_real Mo)))
+ (<= ?x135 ?x169))))
 (assert
  (let ((?x169 (+ rho (/ 1.0 2.0))))
  (< ?x169 (+ (to_real Mo) 1.0))))
@@ -26,9 +26,9 @@
  (let ((?x153 (- rho (/ 1.0 2.0))))
  (< (- (to_real Mc) 1.0) ?x153)))
 (assert
- (let ((?x35 (to_real Mc)))
+ (let ((?x46 (to_real Mc)))
  (let ((?x153 (- rho (/ 1.0 2.0))))
- (<= ?x153 ?x35))))
+ (<= ?x153 ?x46))))
 (assert
  (let ((?x158 (+ u (/ 1.0 2.0))))
  (let ((?x162 (to_real Me)))

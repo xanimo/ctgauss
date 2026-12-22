@@ -13,7 +13,7 @@ for cfg in 64:"" 32:"-U__SIZEOF_INT128__"; do
   lb=${cfg%%:*}; fl=${cfg#*:}
   goto-cc $fl -I "$CTG/include" -I "$CTG/src" mutant_harness.c -o mutant_l$lb.gb 2>/dev/null
   for h in h_add h_sub h_select h_negate h_shl h_shl_in h_bits; do
-    echo "mutant limbs=$lb $h failures=$(cbmc mutant_l$lb.gb --function $h --unwind 700 2>&1 | grep -E 'exact|bits_at 2' | grep -c FAILURE)"
+    echo "mutant limbs=$lb $h failures=$(cbmc mutant_l$lb.gb --function $h --unwind 800 2>&1 | grep -E 'exact|bits_at 2' | grep -c FAILURE)"
   done
 done
 echo "== no unsigned wrap in mul (C level), 1x1 and 2x2 limbs"
@@ -35,7 +35,7 @@ python3 -I make_qbits.py "$CTG/src/ctgauss.c" > qbits.c; cp "$CTG/src/recip_tabl
 for cfg in 64:"" 32:"-U__SIZEOF_INT128__"; do
   lb=${cfg%%:*}; fl=${cfg#*:}
   goto-cc $fl -I "$CTG/include" -I . qbits_harness.c -o qb.gb 2>/dev/null
-  for h in h1 h2; do echo "limbs=$lb $h: $(cbmc qb.gb --function $h --unwind 600 --unwinding-assertions --slice-formula --object-bits 12 2>&1 | tail -1)"; done
+  for h in h1 h2; do echo "limbs=$lb $h: $(cbmc qb.gb --function $h --unwind 720 --unwinding-assertions --slice-formula --object-bits 12 2>&1 | tail -1)"; done
 done
 rm -f qb.gb
 echo "== the real divide and isqrt loop bodies against the transition relations inductive.py assumes (CBMC loop contracts)"

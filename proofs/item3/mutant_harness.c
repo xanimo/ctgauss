@@ -1,9 +1,9 @@
 /* CBMC: bit-precise exactness of the linear primitives at every size and
- * aliasing pattern used in ctgauss.c, for all inputs. bv is a 640-bit
- * unsigned integer, wide enough for every operand (at most 576 bits). */
+ * aliasing pattern used in ctgauss.c, for all inputs. bv is a 768-bit
+ * unsigned integer, wide enough for every operand (at most 704 bits). */
 #include "ctgauss.c"
 
-typedef unsigned __CPROVER_bitvector[640] bv;
+typedef unsigned __CPROVER_bitvector[768] bv;
 limb nondet_limb(void);
 unsigned int nondet_uint(void);
 
@@ -16,7 +16,7 @@ static bv val(const limb* a, int n)
 static bv pow2(unsigned k) { return (bv)1 << k; }
 static void fill(limb* a, int n) { for (int i = 0; i < n; i++) a[i] = nondet_limb(); }
 
-#define MAXL 20
+#define MAXL 24
 
 /* add: r = a + b mod B^n and the return is the carry; ALIAS 1 means r == a */
 static void check_add(int n, int alias)
@@ -61,7 +61,7 @@ static void check_negate(int n)
     negate(a, mask_of(bit), n);
     __CPROVER_assert(val(a, n) == (bit ? (M - A) : A), "negate exact");
 }
-/* shl: r = a * 2^s mod B^n for every s below 2^20 (callers use at most 127) */
+/* shl: r = a * 2^s mod B^n for every s below 2^20 (callers use at most 128) */
 static void check_shl(int n)
 {
     limb a[MAXL], r[MAXL];
@@ -100,10 +100,10 @@ static void check_nonzero(void)
     __CPROVER_assert(nonzero(x) == (x != 0), "nonzero exact");
 }
 
-void h_add(void)    { check_add(N128, 0); check_add(N256, 0); check_add(N256, 1); check_add(NLOG, 1); check_add(NROOT, 1); }
-void h_sub(void)    { check_sub(N256, 0); check_sub(N128, 1); check_sub(N256 + 1, 0); check_sub(N128 + 1, 0); check_sub(NROOT + 1, 0); check_sub(NROOT, 1); }
-void h_select(void) { check_select(N128, 1); check_select(N256, 0); check_select(N256 + 1, 1); check_select(N128 + 1, 1); check_select(NROOT + 1, 1); }
-void h_negate(void) { check_negate(N256); check_negate(NLOG); }
+void h_add(void)    { check_add(N256, 0); check_add(N256, 1); check_add(N256 + 1, 0); check_add(NLOG, 1); check_add(NROOT, 1); }
+void h_sub(void)    { check_sub(N128, 1); check_sub(N256 + 1, 0); check_sub(NROOT + 1, 0); check_sub(NROOT, 1); }
+void h_select(void) { check_select(N256, 1); check_select(N256 + 1, 1); check_select(NROOT + 1, 1); }
+void h_negate(void) { check_negate(N128); check_negate(N256 + 1); check_negate(NLOG); }
 void h_shl(void)    { check_shl(N128); check_shl(N256); }
-void h_shl_in(void) { check_shl_in(N256 + 1, 1); check_shl_in(N128 + 1, 1); check_shl_in(NROOT + 1, 1); check_shl_in(NROOT + 1, 2); check_shl_in(NLOG, 1); }
-void h_bits(void)   { check_bits_at(N128); check_bits_at(N256); check_bits_at(NNUM); check_bits_at(2 * N256); check_nonzero(); }
+void h_shl_in(void) { check_shl_in(N256 + 1, 1); check_shl_in(NROOT + 1, 1); check_shl_in(NROOT + 1, 2); check_shl_in(NLOG, 1); }
+void h_bits(void)   { check_bits_at(N256); check_bits_at(NNUM); check_bits_at(2 * N256); check_nonzero(); }

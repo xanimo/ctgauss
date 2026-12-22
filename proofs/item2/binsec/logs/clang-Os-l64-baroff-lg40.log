@@ -1,4 +1,4 @@
-[checkct:result] Instruction 0x401adc has memory access leak (0.167s)
+[checkct:result] Instruction 0x401ae2 has memory access leak (0.284s)
 [sse:info] Empty path worklist: halting ...
 [sse:info] SMT queries
              Preprocessing simplifications
@@ -22,12 +22,12 @@
              discontinued paths               0
              failed assertions                0
              branching points                 37936
-             max path depth                   407770
-             visited instructions (unrolled)  407770
-             visited instructions (static)    897
+             max path depth                   407772
+             visited instructions (unrolled)  407772
+             visited instructions (static)    899
              
            
-[checkct:result] Program status is : insecure (1.380)
-[checkct:info] 1 visited path covering 897 instructions
+[checkct:result] Program status is : insecure (3.181)
+[checkct:info] 1 visited path covering 899 instructions
 [checkct:info] 38009 / 38009 control flow checks pass
 [checkct:info] 116545 / 116546 memory access checks pass

@@ -1,0 +1,202 @@
+$ ./run_item1.sh
+pair 64-bit limbs LP64: ** 0 of 595 failed (1 iterations) VERIFICATION SUCCESSFUL
+pair 32-bit limbs LP64: ** 0 of 595 failed (1 iterations) VERIFICATION SUCCESSFUL
+pair 32-bit limbs ILP32: ** 0 of 595 failed (1 iterations) VERIFICATION SUCCESSFUL
+negative control (expect divide.unwind FAILURE): [divide.unwind.0] line 178 unwinding assertion loop 0: FAILURE
+from_stream (loop contracts): ** 0 of 483 failed (1 iterations) VERIFICATION SUCCESSFUL
+from_stream conversion check (implementation-defined casts, expect 4 FAILURE):
+vacuity (expect FAILURE): FAILURE
+
+real	13m37.801s
+user	13m13.952s
+sys	0m11.806s
+
+$ ./run_item3.sh
+== layer 1: CBMC, bit-precise, every call-site size, both limb widths
+limbs=64 h_add: ** 0 of 300 failed (1 iterations) VERIFICATION SUCCESSFUL
+limbs=64 h_sub: ** 0 of 300 failed (1 iterations) VERIFICATION SUCCESSFUL
+limbs=64 h_select: ** 0 of 300 failed (1 iterations) VERIFICATION SUCCESSFUL
+limbs=64 h_negate: ** 0 of 300 failed (1 iterations) VERIFICATION SUCCESSFUL
+limbs=64 h_shl: ** 0 of 300 failed (1 iterations) VERIFICATION SUCCESSFUL
+limbs=64 h_shl_in: ** 0 of 300 failed (1 iterations) VERIFICATION SUCCESSFUL
+limbs=64 h_bits: ** 0 of 300 failed (1 iterations) VERIFICATION SUCCESSFUL
+limbs=32 h_add: ** 0 of 300 failed (1 iterations) VERIFICATION SUCCESSFUL
+limbs=32 h_sub: ** 0 of 300 failed (1 iterations) VERIFICATION SUCCESSFUL
+limbs=32 h_select: ** 0 of 300 failed (1 iterations) VERIFICATION SUCCESSFUL
+limbs=32 h_negate: ** 0 of 300 failed (1 iterations) VERIFICATION SUCCESSFUL
+limbs=32 h_shl: ** 0 of 300 failed (1 iterations) VERIFICATION SUCCESSFUL
+limbs=32 h_shl_in: ** 0 of 300 failed (1 iterations) VERIFICATION SUCCESSFUL
+limbs=32 h_bits: ** 0 of 300 failed (1 iterations) VERIFICATION SUCCESSFUL
+== layer 1 mutation controls (each must show failures=1)
+mutant limbs=64 h_add failures=1
+mutant limbs=64 h_sub failures=1
+mutant limbs=64 h_select failures=1
+mutant limbs=64 h_negate failures=1
+mutant limbs=64 h_shl failures=1
+mutant limbs=64 h_shl_in failures=1
+mutant limbs=64 h_bits failures=1
+mutant limbs=32 h_add failures=1
+mutant limbs=32 h_sub failures=1
+mutant limbs=32 h_select failures=1
+mutant limbs=32 h_negate failures=1
+mutant limbs=32 h_shl failures=1
+mutant limbs=32 h_shl_in failures=1
+mutant limbs=32 h_bits failures=1
+== no unsigned wrap in mul (C level), 1x1 and 2x2 limbs
+limbs=64 h11: VERIFICATION SUCCESSFUL
+limbs=64 h22: VERIFICATION SUCCESSFUL
+limbs=32 h11: VERIFICATION SUCCESSFUL
+limbs=32 h22: VERIFICATION SUCCESSFUL
+== layer 2: inductive VCs for mul, mul_hi, divide, isqrt (Z3), recheck (cvc5)
+mul_inner_no_dlimb_overflow        PROVED
+mul_inner_step_value               PROVED
+mul_inner_step_carry               PROVED
+mul_inner_invariant_init           PROVED
+mul_outer_invariant_step           PROVED
+mul_outer_invariant_init           PROVED
+mul_hi_is_floor                    PROVED
+divide_shift_no_wrap               PROVED
+divide_sub_no_wrap                 PROVED
+divide_invariant_step              PROVED
+divide_invariant_init              PROVED
+divide_post_floor                  PROVED
+isqrt_shift_no_wrap                PROVED
+isqrt_invariant_step               PROVED
+isqrt_invariant_init               PROVED
+isqrt_post_floor_sqrt              PROVED
+
+16 VCs, 16 proved
+divide_invariant_init                    unsat
+divide_invariant_step                    unsat
+divide_post_floor                        unsat
+divide_shift_no_wrap                     unsat
+divide_sub_no_wrap                       unsat
+isqrt_invariant_init                     unsat
+isqrt_invariant_step                     unsat
+isqrt_post_floor_sqrt                    unsat
+isqrt_shift_no_wrap                      unsat
+mul_hi_is_floor                          unsat
+mul_inner_invariant_init                 unsat
+mul_inner_no_dlimb_overflow              unsat
+mul_inner_step_carry                     unsat
+mul_inner_step_value                     unsat
+mul_outer_invariant_init                 unsat
+mul_outer_invariant_step                 unsat
+== differential test of the real C primitives against Python integers
+limbs=64 ops=120000 mismatches=0
+limbs=32 ops=120000 mismatches=0
+== q bit assembly in the real divide loop, any ge sequence (CBMC, both call sites, both limb widths)
+limbs=64 h1: VERIFICATION SUCCESSFUL
+limbs=64 h2: VERIFICATION SUCCESSFUL
+limbs=32 h1: VERIFICATION SUCCESSFUL
+limbs=32 h2: VERIFICATION SUCCESSFUL
+== the real divide and isqrt loop bodies against the transition relations inductive.py assumes (CBMC loop contracts)
+limbs=64 d1: ** 0 of 1540 failed (1 iterations) VERIFICATION SUCCESSFUL
+   [divide.assertion.1] line 191 divide step: rem = 2rem + bit, minus den iff that is >= den: SUCCESS
+   [divide.assertion.2] line 191 divide step: rem = 2rem + bit, minus den iff that is >= den: SUCCESS
+limbs=64 d2: ** 0 of 1540 failed (1 iterations) VERIFICATION SUCCESSFUL
+   [divide.assertion.1] line 191 divide step: rem = 2rem + bit, minus den iff that is >= den: SUCCESS
+   [divide.assertion.2] line 191 divide step: rem = 2rem + bit, minus den iff that is >= den: SUCCESS
+limbs=64 s1: ** 0 of 1565 failed (1 iterations) VERIFICATION SUCCESSFUL
+   [isqrt.assertion.1] line 219 isqrt step: rem = 4rem + d, trial = 4r + 1, r = 2r + ge: SUCCESS
+   [isqrt.assertion.2] line 219 isqrt step: rem = 4rem + d, trial = 4r + 1, r = 2r + ge: SUCCESS
+limbs=32 d1: ** 0 of 1540 failed (1 iterations) VERIFICATION SUCCESSFUL
+   [divide.assertion.1] line 191 divide step: rem = 2rem + bit, minus den iff that is >= den: SUCCESS
+   [divide.assertion.2] line 191 divide step: rem = 2rem + bit, minus den iff that is >= den: SUCCESS
+limbs=32 d2: ** 0 of 1540 failed (1 iterations) VERIFICATION SUCCESSFUL
+   [divide.assertion.1] line 191 divide step: rem = 2rem + bit, minus den iff that is >= den: SUCCESS
+   [divide.assertion.2] line 191 divide step: rem = 2rem + bit, minus den iff that is >= den: SUCCESS
+limbs=32 s1: ** 0 of 1565 failed (1 iterations) VERIFICATION SUCCESSFUL
+   [isqrt.assertion.1] line 219 isqrt step: rem = 4rem + d, trial = 4r + 1, r = 2r + ge: SUCCESS
+   [isqrt.assertion.2] line 219 isqrt step: rem = 4rem + d, trial = 4r + 1, r = 2r + ge: SUCCESS
+
+real	6m31.847s
+user	6m12.878s
+sys	0m7.922s
+
+$ ./run_item4.sh
+== constants as compiled, exact rational checks
+LN2 == floor(ln2 * 2^256): True
+theta2 = ln2*2^256 - LN2 in [0.905158408086, 0.905158408086]
+RECIP[j] == floor(2^256/(2j+1)) for j = 1..55: True
+atanh tail after 55 terms < 2^-268: True (bound = 2^-269.00)
+LN2 == floor(ln2 * 2^256): True
+theta2 = ln2*2^256 - LN2 in [0.905158408086, 0.905158408086]
+RECIP[j] == floor(2^256/(2j+1)) for j = 1..55: True
+atanh tail after 55 terms < 2^-268: True (bound = 2^-269.00)
+== exact glue steps, CBMC on instrumented copies (asserts and havocs only)
+limbs=64 front: ** 0 of 419 failed (1 iterations) VERIFICATION SUCCESSFUL
+limbs=64 back: ** 0 of 418 failed (1 iterations) VERIFICATION SUCCESSFUL
+limbs=64 pair: ** 0 of 455 failed (1 iterations) VERIFICATION SUCCESSFUL
+limbs=32 front: ** 0 of 419 failed (1 iterations) VERIFICATION SUCCESSFUL
+limbs=32 back: ** 0 of 418 failed (1 iterations) VERIFICATION SUCCESSFUL
+limbs=32 pair: ** 0 of 455 failed (1 iterations) VERIFICATION SUCCESSFUL
+== glue mutants (each must show failures=1)
+mutant [bit length off by one] failures=1
+mutant [mantissa scale] failures=1
+mutant [hi at m = 1] failures=1
+mutant [num without abs] failures=1
+mutant [sign of ln m] failures=1
+mutant [accept boundary] failures=1
+mutant [k] failures=1
+mutant [negative rounding] failures=1
+== error-bound lemma chain (Z3 and exact rationals), cvc5 recheck of the solver VCs
+theta2_bracket                           PROVED (theta2 = 0.905158408086)
+L1_powdiff_base                          PROVED
+L1_powdiff_step                          PROVED
+L2_tail_below_2^-268                     PROVED 
+L3_atanh_lipschitz_const                 PROVED
+L4_g_lipschitz_const                     PROVED (sum = 0.350048705)
+L5_horner_base                           PROVED
+L5_horner_step                           PROVED
+L5_horner_no_wrap                        PROVED 
+L6_series_error                          PROVED
+L6_EA_value                              PROVED (E_A = 2.330444 ulp)
+L6_A_below_half                          PROVED 
+L7_deltaL_hi                             PROVED
+L7_deltaL_lo                             PROVED
+L7_L_no_wrap                             PROVED
+L8_E1                                    PROVED
+L8_e1_below_2^-151                       PROVED 
+L9_root_close                            PROVED
+L9_root_small                            PROVED
+L10_round_nonneg                         PROVED
+L10_round_neg                            PROVED
+L10_round_small                          PROVED
+L10_delta_below_2^-127                   PROVED (delta = 2^-128 + 2^-149)
+L11_q_below_2^361                        PROVED 
+L11_num_fits                             PROVED 
+
+25 lemmas, 25 proved
+Axioms used:
+A1 atanh(t) = sum_{k>=0} t^(2k+1)/(2k+1) for 0 <= t < 1 (definition), and sum_{k>=0} t^(2k) = 1/(1-t^2).
+A2 ln m = 2 atanh((m-1)/(m+1)) for m >= 1, and ln m = -2 atanh((1-m)/(1+m)) for 0 < m < 1.
+A3 ln(m 2^-e) = ln m - e ln 2, and ln 2 = 2 atanh(1/3).
+A4 a series of nonnegative terms may be bounded term by term and summed (used for the tail and the
+   two Lipschitz bounds below).
+
+L10_round_neg                            unsat
+L10_round_nonneg                         unsat
+L10_round_small                          unsat
+L1_powdiff_base                          unsat
+L1_powdiff_step                          unsat
+L3_atanh_lipschitz_const                 unsat
+L5_horner_base                           unsat
+L5_horner_step                           unsat
+L6_series_error                          unsat
+L7_L_no_wrap                             unsat
+L7_deltaL_hi                             unsat
+L7_deltaL_lo                             unsat
+L8_E1                                    unsat
+L9_root_close                            unsat
+L9_root_small                            unsat
+== measured delta_L of the real neg_log against mpmath at 1200 bits
+S tried: 20000   delta_L in [-229.91, 3.03665] ulps of 2^-256
+S tried: 20000   delta_L in [-229.91, 3.03665] ulps of 2^-256
+== lean model of the series and output against the C
+200000 cases, 187752 accepted, 0 mismatches
+200000 cases, 187752 accepted, 0 mismatches
+
+real	34m21.928s
+user	33m49.267s
+sys	0m15.336s

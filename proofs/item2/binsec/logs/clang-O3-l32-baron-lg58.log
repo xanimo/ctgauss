@@ -26,7 +26,7 @@
              visited instructions (static)    2206
              
            
-[checkct:result] Program status is : secure (1.770)
+[checkct:result] Program status is : secure (2.691)
 [checkct:info] 1 visited path covering 2206 instructions
 [checkct:info] 3302 / 3302 control flow checks pass
 [checkct:info] 102108 / 102108 memory access checks pass

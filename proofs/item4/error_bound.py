@@ -118,25 +118,25 @@ fact("L6_A_below_half", F(1, 5) * F(25, 24) < F(1, 2))
 # ln m = -2 atanh(zt) if hi else 2 atanh(zt) (A2). With LN2 = ln2*2^256 - theta2 and
 # Delta = atanh(zt)*2^256 - A in [0, E_A):
 e, th2, Dl, dL = Reals("e th2 Dl dL")
-vc("L7_deltaL_hi", [0 <= e, e <= 125, TH2_LO <= th2, th2 <= TH2_HI, 0 <= Dl, Dl < EA,
-                    dL == -e * th2 - 2 * Dl], And(-118 < dL, dL <= 0))
-vc("L7_deltaL_lo", [1 <= e, e <= 126, TH2_LO <= th2, th2 <= TH2_HI, 0 <= Dl, Dl < EA,
-                    dL == -e * th2 + 2 * Dl], And(-115 < dL, dL < 4))
+vc("L7_deltaL_hi", [0 <= e, e <= 253, TH2_LO <= th2, th2 <= TH2_HI, 0 <= Dl, Dl < EA,
+                    dL == -e * th2 - 2 * Dl], And(-234 < dL, dL <= 0))
+vc("L7_deltaL_lo", [1 <= e, e <= 254, TH2_LO <= th2, th2 <= TH2_HI, 0 <= Dl, Dl < EA,
+                    dL == -e * th2 + 2 * Dl], And(-231 < dL, dL < 4))
 # the true L is in [0, 2^(W*NLOG)), so the modular result of back.c is the integer itself
 At, l2 = Reals("At l2")
 vc("L7_L_no_wrap", [F(LN2, 2 ** 256) <= l2, l2 <= LN2_HI,  # covers both LN2/2^256 and ln 2
                     0 <= At, At <= F(1, 5) * F(25, 24),
-                    0 <= e, e <= 126],
-   And(Implies(e >= 1, e * l2 - 2 * At > 0), e * l2 + 2 * At < 2 ** 7))
+                    0 <= e, e <= 254],
+   And(Implies(e >= 1, e * l2 - 2 * At > 0), e * l2 + 2 * At < 2 ** 8))
 
 # L8. Division: q = floor(sq*k*L / (6 S)) exactly (item 3), and sq*k/(6 S) = c*K with c = x^2/s in
 # [0, 1] and K = 2^(lg+1) - 1/6 <= 2^97 - 1/6. So q = V*2^256 + E1 with
-# E1 = c*K*dL - theta, theta in [0,1), and |E1| < 118*2^97 + 1, i.e. |e1| = |E1| 2^-256 < 2^-152.
+# E1 = c*K*dL - theta, theta in [0,1), and |E1| < 234*2^97 + 1, i.e. |e1| = |E1| 2^-256 < 2^-151.
 cK, th, E1, Kv = Reals("cK th E1 Kv")
-vc("L8_E1", [0 <= Kv, Kv <= 2 ** 97, 0 <= cK, cK <= Kv, -118 < dL, dL < 4, 0 <= th, th < 1,
-             E1 == cK * dL - th], And(-(118 * 2 ** 97 + 1) < E1, E1 < 4 * 2 ** 97))
-fact("L8_e1_below_2^-152", F(118 * 2 ** 97 + 1, 2 ** 256) < F(1, 2 ** 152))
-EPS = F(1, 2 ** 152)
+vc("L8_E1", [0 <= Kv, Kv <= 2 ** 97, 0 <= cK, cK <= Kv, -234 < dL, dL < 4, 0 <= th, th < 1,
+             E1 == cK * dL - th], And(-(234 * 2 ** 97 + 1) < E1, E1 < 4 * 2 ** 97))
+fact("L8_e1_below_2^-151", F(234 * 2 ** 97 + 1, 2 ** 256) < F(1, 2 ** 151))
+EPS = F(1, 2 ** 151)
 
 # L9. Square root: R = floor(sqrt(q)) exactly (item 3); rho = R/2^128, u = |v| >= 0 with u^2 = V,
 # r = sqrt(q)/2^128 so r^2 = u^2 + e1 and rho <= r < rho + 2^-128.
@@ -146,7 +146,7 @@ sq_h = [u >= 0, r >= 0, r * r == u * u + e1, -EPS < e1, e1 < EPS, rho <= r, r < 
 vc("L9_root_close", sq_h + [u >= F(1, 4)], And(-H128 - 4 * EPS < rho - u, rho - u < 4 * EPS))
 vc("L9_root_small", sq_h + [u < F(1, 4), rho >= 0], And(0 <= rho, rho < F(1, 2)))
 
-# L10. Rounding. delta = 2^-128 + 2^-150 bounds |rho - u| when u >= 1/4 (L9: 4 * 2^-152 = 2^-150).
+# L10. Rounding. delta = 2^-128 + 2^-149 bounds |rho - u| when u >= 1/4 (L9: 4 * 2^-151 = 2^-149).
 DELTA = H128 + 4 * EPS
 M, Mo = Ints("M Mo")
 # a >= 0: out = floor(rho + 1/2) (CBMC, pair.c), exact = floor(u + 1/2) = M.
@@ -172,13 +172,13 @@ vc("L10_round_small",
     ToReal(Me) <= u + F(1, 2), u + F(1, 2) < ToReal(Me) + 1,          # exact, a >= 0
     ToReal(Mn) - 1 < u - F(1, 2), u - F(1, 2) <= ToReal(Mn)],         # exact, a < 0 (negated)
    And(Mo == 0, Mc == 0, Me == 0, Mn == 0), logic="QF_NIRA")
-fact("L10_delta_below_2^-127", DELTA < F(1, 2 ** 127), "(delta = 2^-128 + 2^-150)")
+fact("L10_delta_below_2^-127", DELTA < F(1, 2 ** 127), "(delta = 2^-128 + 2^-149)")
 
-# L11. Ranges used by the exact steps: Lambda <= 126 ln 2 < 88, V <= K * Lambda < 2^97 * 88,
-# q < V*2^256 + 4*2^97 < 2^360 (isqrt reads 2*NROOT limbs = 384 bits),
-# R <= sqrt(q) < 2^180 (pair.c assumes R < 2^190), |out| <= R/2^128 + 1 < 2^53.
-fact("L11_q_below_2^360", 126 * LN2_HI < 88 and 2 ** 97 * 88 * 2 ** 256 + 4 * 2 ** 97 < 2 ** 360)
-fact("L11_num_fits", (2 ** 126) * (3 * 2 ** 98) * (88 * 2 ** 256 + 4) < 2 ** 544)
+# L11. Ranges used by the exact steps: Lambda <= 254 ln 2 < 177, V <= K * Lambda < 2^97 * 177,
+# q < V*2^256 + 4*2^97 < 2^361 (isqrt reads 2*NROOT limbs = 384 bits),
+# R <= sqrt(q) < 2^181 (pair.c assumes R < 2^190), |out| <= R/2^128 + 1 < 2^53.
+fact("L11_q_below_2^361", 254 * LN2_HI < 177 and 2 ** 97 * 177 * 2 ** 256 + 4 * 2 ** 97 < 2 ** 361)
+fact("L11_num_fits", (2 ** 254) * (3 * 2 ** 98) * (177 * 2 ** 256 + 4) < 2 ** 672)
 
 bad = [nm for nm, tag in results if tag != "PROVED"]
 print("\n%d lemmas, %d proved%s" % (len(results), len(results) - len(bad), ("; NOT proved: " + ", ".join(bad)) if bad else ""))

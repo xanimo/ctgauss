@@ -70,7 +70,14 @@ static inline limb mask_of(limb bit)
     return (limb)0 - bit;
 }
 
-static inline limb nonzero(limb x) { return (x | ((limb)0 - x)) >> (LIMB_BITS - 1); }
+/* 1 if x is not 0. The barrier keeps an OR over limbs from becoming a vector compare. */
+static inline limb nonzero(limb x)
+{
+#if defined(__GNUC__)
+    __asm__("" : "+r"(x) :);
+#endif
+    return (x | ((limb)0 - x)) >> (LIMB_BITS - 1);
+}
 
 static limb add(limb* r, const limb* a, const limb* b, int n)
 {

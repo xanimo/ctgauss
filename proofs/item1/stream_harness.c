@@ -23,5 +23,5 @@ void harness(void)
 #ifdef VACUITY
     __CPROVER_assert(!(r && out && n >= 4 && consumed), "vacuity: a successful 4-sample call is reachable (expect FAILURE)");
 #endif
-    if (r && consumed) __CPROVER_assert(consumed_obj <= len && consumed_obj % 16 == 0, "consumed in range");
+    if (r && consumed) __CPROVER_assert(consumed_obj <= len && consumed_obj % 32 == 0, "consumed in range");
 }

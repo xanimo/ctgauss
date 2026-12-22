@@ -1,5 +1,7 @@
 # error analysis of ctgauss_pair
 
+written for 64-bit inputs. with 128-bit inputs x_i = a_i 2^-127, s = S / 2^254, e <= 254, |delta_L| < 234 ulp, |e1| < 2^-151, and the steps are otherwise the same. REPORT.md has the rerun.
+
 reconstructed from src/ctgauss.c at e3838c9; the two fix commits do not touch the arithmetic. every step names the lemma or check that covers it, so the gaps are visible. "ulp" below always means 2^-256, and m, z, w and A are read as reals in [0, 2) by dividing the integer by the scale named in the code (2^254 for m, 2^256 for the rest).
 
 ## what is computed

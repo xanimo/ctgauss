@@ -9,7 +9,7 @@ for cfg in 64:"" 32:"-U__SIZEOF_INT128__"; do
   for v in front:h_neglog back:h_neglog pair:h_pair; do
     var=${v%%:*}; fn=${v#*:}
     goto-cc $fl -I "$CTG/include" -Iinst -DVARIANT="\"$var.c\"" glue_harness.c -o g.gb 2>/dev/null
-    cbmc g.gb --function $fn --unwind 600 --unwinding-assertions --slice-formula --object-bits 12 > glue_l${lb}_$var.log 2>&1
+    cbmc g.gb --function $fn --unwind 720 --unwinding-assertions --slice-formula --object-bits 12 > glue_l${lb}_$var.log 2>&1
     echo "limbs=$lb $var: $(grep -E '^\*\* [0-9]+ of' glue_l${lb}_$var.log) $(tail -1 glue_l${lb}_$var.log)"
     grep -E 'FAILURE' glue_l${lb}_$var.log | head -5
   done

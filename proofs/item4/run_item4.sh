@@ -10,7 +10,7 @@ echo "== glue mutants (each must show failures=1)"
 echo "== error-bound lemma chain (Z3 and exact rationals), cvc5 recheck of the solver VCs"
 python3 -I error_bound.py
 ./recheck_cvc5.sh
-echo "== measured delta_L of the real neg_log against mpmath at 800 bits"
+echo "== measured delta_L of the real neg_log against mpmath at 1200 bits"
 gcc -O2 -I"$CTG/include" -I"$CTG/src" neglog_driver.c -o nl64 && python3 -I measure_dl.py ./nl64 20000
 gcc -O2 -U__SIZEOF_INT128__ -I"$CTG/include" -I"$CTG/src" neglog_driver.c -o nl32 && python3 -I measure_dl.py ./nl32 20000
 rm -f nl64 nl32

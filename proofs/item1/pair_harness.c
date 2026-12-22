@@ -3,13 +3,13 @@
  * size was compiled. */
 #include "ctgauss.c"
 
-int64_t nondet_i64(void);
+uint64_t nondet_u64(void);
 unsigned int nondet_uint(void);
 
 void harness(void)
 {
     __CPROVER_assert(LIMB_BITS == EXPECT_LIMB_BITS, "limb size for this arch");
-    int64_t a0 = nondet_i64(), a1 = nondet_i64();
+    uint64_t a0[2] = {nondet_u64(), nondet_u64()}, a1[2] = {nondet_u64(), nondet_u64()};
     unsigned int lg = nondet_uint();
     int64_t out[2];
     int r = ctgauss_pair(a0, a1, lg, out);

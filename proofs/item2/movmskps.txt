@@ -1,8 +1,0 @@
-$ clang --version | head -1
-Ubuntu clang version 18.1.3 (1ubuntu1)
-$ clang -g -std=c99 -Os -U__SIZEOF_INT128__ -Iinclude -c src/ctgauss.c -o $T/os32.o
-$ objdump -d -l $T/os32.o | awk '/ctgauss.c:[0-9]+/ {l=$0} /movmskps/ {print l; print}'
-src/ctgauss.c:73
- 1ba:	0f 50 c1             	movmskps %xmm1,%eax
-$ grep -h "Cut path" binsec/logs/clang-Os-l32-baron-lg0.log
-[sse:error] Cut path 0 (uninterpreted "KO") @ 0x4019d6

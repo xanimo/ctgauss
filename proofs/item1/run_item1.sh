@@ -6,7 +6,7 @@ CTG=${1:?path to ctgauss checkout}
 CHECKS="--bounds-check --pointer-check --pointer-overflow-check --pointer-primitive-check \
  --signed-overflow-check --undefined-shift-check --div-by-zero-check --float-overflow-check \
  --nan-check --enum-range-check"
-OPTS="--unwind 600 --unwinding-assertions --slice-formula --object-bits 12"
+OPTS="--unwind 720 --unwinding-assertions --slice-formula --object-bits 12"
 summ() { echo "$1: $(grep -E '^\*\* [0-9]+ of [0-9]+ failed' $2) $(tail -1 $2)"; }
 
 # 1a. ctgauss_pair, 64-bit limbs (the x86_64 and aarch64 branch of the #if), LP64
@@ -28,9 +28,9 @@ cbmc pair_ilp32.gb -I "$PWD/stubinc" -I /usr/include/x86_64-linux-gnu --function
   $CHECKS $OPTS > pair_ilp32.log 2>&1 || true
 summ "pair 32-bit limbs ILP32" pair_ilp32.log
 
-# 1d. negative control: cutting the 576-iteration divide loop must fail
+# 1d. negative control: cutting the 704-iteration divide loop must fail
 cbmc pair_harness.c -I "$CTG/include" -I "$CTG/src" -DEXPECT_LIMB_BITS=64 --function harness \
-  $CHECKS --unwind 575 --unwinding-assertions --slice-formula --object-bits 12 > neg_unwind575.log 2>&1 || true
+  $CHECKS --unwind 704 --unwinding-assertions --slice-formula --object-bits 12 > neg_unwind575.log 2>&1 || true
 echo "negative control (expect divide.unwind FAILURE): $(grep -E 'unwind.*FAILURE' neg_unwind575.log)"
 
 # 1e. ctgauss_from_stream with loop contracts (unbounded iterations), ctgauss_pair stubbed
@@ -42,7 +42,7 @@ cbmc stream_dfcc.gb --bounds-check --pointer-check --pointer-overflow-check --po
   --object-bits 12 > stream.log 2>&1 || true
 summ "from_stream (loop contracts)" stream.log
 cbmc stream_dfcc.gb --conversion-check --object-bits 12 > stream_conversion.log 2>&1 || true
-echo "from_stream conversion check (implementation-defined casts, expect 4 FAILURE):"; grep FAILURE stream_conversion.log | sed 's/^/  /'
+echo "from_stream conversion check (expect none):"; grep FAILURE stream_conversion.log | sed 's/^/  /'
 
 # 1f. vacuity: a successful call must be reachable under the harness assumptions
 goto-cc --function harness -DVACUITY -I "$CTG/include" -I "$CTG/src" stream_harness.c -o stream_vac.gb

@@ -1,9 +1,9 @@
-[sse:error] Cut path 0 (uninterpreted "KO") @ 0x4019d5
+[checkct:result] Instruction 0x401b3e has memory access leak (0.393s)
 [sse:info] Empty path worklist: halting ...
 [sse:info] SMT queries
              Preprocessing simplifications
-               total          0
-               sat            0
+               total          64
+               sat            64
                unsat          0
                time           0.00
              
@@ -17,18 +17,17 @@
              
            Exploration
              total paths                      1
-             completed/cut paths              0
+             completed/cut paths              1
              pending paths                    0
-             discontinued paths               1
+             discontinued paths               0
              failed assertions                0
-             branching points                 63
-             max path depth                   699
-             visited instructions (unrolled)  699
-             visited instructions (static)    118
+             branching points                 71597
+             max path depth                   679240
+             visited instructions (unrolled)  679240
+             visited instructions (static)    876
              
            
-[checkct:result] Program status is : unknown (0.086)
-[checkct:info] 0 visited path covering 118 instructions
-[checkct:info] 63 / 63 control flow checks pass
-[checkct:info] 220 / 220 memory access checks pass
-[checkct:warning] Exploration is incomplete:
+[checkct:result] Program status is : insecure (6.142)
+[checkct:info] 1 visited path covering 876 instructions
+[checkct:info] 71661 / 71661 control flow checks pass
+[checkct:info] 197137 / 197138 memory access checks pass

@@ -1,5 +1,16 @@
 # ctgauss audit: items 1 to 4, complete pass
 
+## rerun on 128-bit inputs
+
+everything below this section describes the 64-bit code. the scripts were ported to the 128-bit code (s below 2^254, exponent up to 254, m = M / 2^256 with M the shifted S or twice it, both divides with a 257-bit divisor) and rerun, and RERUN_WIDE.txt is their output.
+
+- item 1: 0 of 595 properties fail for ctgauss_pair on each of the three targets, cutting the 704-iteration divide loop fails, 0 of 483 for ctgauss_from_stream with a successful call reachable. the stream no longer casts to int64_t, so the conversion check reports nothing.
+- item 2: 1940 of 1940 barrier builds secure, 0 unknown solver queries. the stream harness is insecure by its one acceptance branch on all 20. without the barrier gcc is secure on all 10, clang is insecure at -O1 and -Os, secure at -O2 and -O2 -march=x86-64-v3, and did not finish in 600 seconds at -O3.
+- item 3: the linear primitives at the new call-site sizes pass with every mutant failing, the 16 VCs are proved by z3 and unsat in cvc5, 0 mismatches in 120000 operations at each limb size, and the divide and isqrt loop bodies meet their transition relations.
+- item 4: the six glue checks pass and the eight mutants fail, the 25 lemmas of error_bound.py are proved with delta_L in (-234, 4), and the measured delta_L is in [-229.91, 3.04] over 20000 values of S. the lean theorem builds with e up to 254 and |L - (-ln s) 2^256| < 288, which gives 2^-128 + 2^-148 (item4/lean/BUILD_LOG_WIDE.txt). the python copy of the lean model agrees with the c on 200000 cases at each limb size.
+
+not rerun: findings/ and item2's trace comparison and instruction scan.
+
 audited xanimo/ctgauss at e3838c92552895251b17bde52d019071904b2014. after the fixes below, everything was rerun on the fixed tree, which is e3838c9 plus three commits: the first wipes the input copy, the second zeroes written samples on stream failure and the third updates the README and header text. the whole run is `./run_all.sh /path/to/ctgauss`, and SETUP.md lists how each tool was installed.
 
 in short:

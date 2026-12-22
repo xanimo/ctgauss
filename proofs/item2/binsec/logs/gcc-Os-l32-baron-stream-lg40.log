@@ -1,4 +1,4 @@
-[checkct:result] Instruction 0x402592 has control flow leak (6.188s)
+[checkct:result] Instruction 0x402596 has control flow leak (5.866s)
 [sse:info] Empty path worklist: halting ...
 [sse:info] SMT queries
              Preprocessing simplifications
@@ -12,8 +12,8 @@
                sat            1
                unsat          0
                unknown        0
-               time           0.31
-               average        0.31
+               time           0.56
+               average        0.56
              
            Exploration
              total paths                      2
@@ -22,12 +22,12 @@
              discontinued paths               0
              failed assertions                0
              branching points                 77404
-             max path depth                   874913
-             visited instructions (unrolled)  874940
-             visited instructions (static)    1162
+             max path depth                   874915
+             visited instructions (unrolled)  874942
+             visited instructions (static)    1164
              
            
-[checkct:result] Program status is : insecure (6.503)
-[checkct:info] 2 visited paths covering 1162 instructions
+[checkct:result] Program status is : insecure (6.435)
+[checkct:info] 2 visited paths covering 1164 instructions
 [checkct:info] 85105 / 85106 control flow checks pass
 [checkct:info] 228297 / 228297 memory access checks pass

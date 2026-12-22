@@ -3,9 +3,10 @@
 #include <stdint.h>
 int nondet_int(void);
 int64_t nondet_i64(void);
-int ctgauss_pair(int64_t a0, int64_t a1, unsigned int lg_sigma2, int64_t out[2])
+int ctgauss_pair(const uint64_t a0[2], const uint64_t a1[2], unsigned int lg_sigma2, int64_t out[2])
 {
-    (void)a0; (void)a1; (void)lg_sigma2;
+    (void)lg_sigma2;
+    __CPROVER_assert(__CPROVER_r_ok(a0, 2 * sizeof(uint64_t)) && __CPROVER_r_ok(a1, 2 * sizeof(uint64_t)), "pair: inputs have 2 readable words");
     __CPROVER_assert(__CPROVER_w_ok(out, 2 * sizeof(int64_t)), "pair: out has 2 writable elements");
     out[0] = nondet_i64();
     out[1] = nondet_i64();

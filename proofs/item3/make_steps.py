@@ -7,8 +7,8 @@ def rep(a, b):
     global s
     assert s.count(a) == 1, a
     s = s.replace(a, b)
-rep('#define NNUM (2 * N128 + NLOG)', '''#define NNUM (2 * N128 + NLOG)
-typedef unsigned __CPROVER_bitvector[640] bv;
+rep('#define NNUM (N256 + N128 + NLOG)', '''#define NNUM (N256 + N128 + NLOG)
+typedef unsigned __CPROVER_bitvector[768] bv;
 static bv val(const limb* a, int n) { bv v = 0; for (int i = n - 1; i >= 0; i--) v = (v << LIMB_BITS) | (bv)a[i]; return v; }''')
 # divide: rem' = (2 rem + bit) mod M; ge = [rem' >= den]; rem'' = ge ? rem' - den : rem'
 rep('''    for (int i = LIMB_BITS * nn - 1; i >= 0; i--) {

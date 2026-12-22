@@ -14,19 +14,19 @@ def draw(bits):
     return rng.getrandbits(rng.randrange(1, bits + 1))
 W = int(subprocess.run([b], input="", capture_output=True, text=True).stdout.split()[0])
 N = lambda bits: (bits + W - 1) // W
-N128, N256 = N(128), N(256); NLOG = N256 + 1; NROOT = N(192); NNUM = 2 * N128 + NLOG
+N128, N256 = N(128), N(256); NLOG = N256 + 1; NROOT = N(192); NNUM = N256 + N128 + NLOG
 cases, expect = [], []
 for _ in range(count):
     a, c = draw(W * N256), draw(W * N256)
     cases.append("mul %s %s" % (limbs(a, N256), limbs(c, N256))); expect.append(a * c)
-    a, c = draw(W * 2 * N128), draw(W * NLOG)
-    cases.append("mulnum %s %s" % (limbs(a, 2 * N128), limbs(c, NLOG))); expect.append(a * c)
+    a, c = draw(W * (N256 + N128)), draw(W * NLOG)
+    cases.append("mulnum %s %s" % (limbs(a, N256 + N128), limbs(c, NLOG))); expect.append(a * c)
     a, c = draw(W * N256), draw(W * N256)
     cases.append("mulhi %s %s" % (limbs(a, N256), limbs(c, N256))); expect.append((a * c) >> (W * N256))
     n, d = draw(W * 2 * N256), max(1, draw(W * (N256 + 1) - 1))   # top bit of den clear
     cases.append("div1 %s %s" % (limbs(n, 2 * N256), limbs(d, N256 + 1))); expect.append(n // d)
-    n, d = draw(W * NNUM), max(1, draw(W * (N128 + 1) - 1))
-    cases.append("div2 %s %s" % (limbs(n, NNUM), limbs(d, N128 + 1))); expect.append(n // d)
+    n, d = draw(W * NNUM), max(1, draw(W * (N256 + 1) - 1))
+    cases.append("div2 %s %s" % (limbs(n, NNUM), limbs(d, N256 + 1))); expect.append(n // d)
     r = draw(W * 2 * NROOT)
     cases.append("isqrt %s" % limbs(r, 2 * NROOT)); expect.append(math.isqrt(r))
 out = subprocess.run([b], input="\n".join(cases) + "\n", capture_output=True, text=True, check=True).stdout.split("\n")[1:]

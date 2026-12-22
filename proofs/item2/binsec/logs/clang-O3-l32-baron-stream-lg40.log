@@ -1,4 +1,4 @@
-[checkct:result] Instruction 0x403fba has control flow leak (2.113s)
+[checkct:result] Instruction 0x403fba has control flow leak (2.765s)
 [sse:info] Empty path worklist: halting ...
 [sse:info] SMT queries
              Preprocessing simplifications
@@ -12,8 +12,8 @@
                sat            1
                unsat          0
                unknown        0
-               time           0.13
-               average        0.13
+               time           0.24
+               average        0.24
              
            Exploration
              total paths                      2
@@ -27,7 +27,7 @@
              visited instructions (static)    2315
              
            
-[checkct:result] Program status is : insecure (2.244)
+[checkct:result] Program status is : insecure (3.006)
 [checkct:info] 2 visited paths covering 2315 instructions
 [checkct:info] 3332 / 3333 control flow checks pass
 [checkct:info] 102255 / 102255 memory access checks pass
