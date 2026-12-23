@@ -1,4 +1,4 @@
-/* Reads "lg a0 a1" lines. With CT_CHECK the secret inputs are marked undefined
+/* Reads "lg a0lo a0hi a1lo a1hi" lines. With CT_CHECK the secret inputs are marked undefined
  * for memcheck. With TRACE_ONE only the first line is run, for lackey traces. */
 #include "ctgauss.h"
 #include <inttypes.h>
@@ -14,12 +14,12 @@ __attribute__((noinline)) void trace_end(void) { __asm__ volatile(""); }
 int main(void)
 {
     unsigned lg;
-    int64_t a0, a1;
-    while (scanf("%u %" SCNd64 " %" SCNd64, &lg, &a0, &a1) == 3) {
+    uint64_t a0[2], a1[2];
+    while (scanf("%u %" SCNu64 " %" SCNu64 " %" SCNu64 " %" SCNu64, &lg, &a0[0], &a0[1], &a1[0], &a1[1]) == 5) {
         int64_t v[2];
 #ifdef CT_CHECK
-        VALGRIND_MAKE_MEM_UNDEFINED(&a0, sizeof(a0));
-        VALGRIND_MAKE_MEM_UNDEFINED(&a1, sizeof(a1));
+        VALGRIND_MAKE_MEM_UNDEFINED(a0, sizeof(a0));
+        VALGRIND_MAKE_MEM_UNDEFINED(a1, sizeof(a1));
 #endif
 #ifdef TRACE_ONE
         trace_begin();
