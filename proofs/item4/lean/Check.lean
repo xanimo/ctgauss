@@ -4,3 +4,4 @@ import Ctgauss
 #print axioms Ctgauss.neg_log_bound
 #print axioms Ctgauss.output_correct
 #print axioms Ctgauss.ctgauss_pair_correct
+#print axioms Ctgauss.ctgauss_pair_near

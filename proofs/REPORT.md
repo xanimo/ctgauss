@@ -113,7 +113,9 @@ theorem ctgauss_pair_correct (S sq M e lg : ℕ) ... :
 'Ctgauss.ctgauss_pair_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-its hypotheses are the integer facts that CBMC (item4/inst, both limb widths, eight mutants failing) and item 3 establish: 0 < S < 2^254, M = S 2^(2+e) with 3/4 <= M / 2^256 < 3/2, and e <= 254. the build log is item4/lean/BUILD_LOG_WIDE.txt. the series between them (z, w, the Horner loop, t and A) is the lean model Aof, which CBMC does not tie to the C since back.c havocs A. item4/model_diff.py runs a python copy of the model against the C: 200,000 inputs, 0 mismatches at both limb widths. everything analytic is proved from Mathlib's log series. that includes LN2 = floor(ln 2 * 2^256), done by an exact 85-term rational bracket inside the proof.
+`ctgauss_pair_near` has the same hypotheses and no condition on u, and says each output is within 1/2 + 2^-128 + 2^-148 of its target, with the same three axioms.
+
+their hypotheses are the integer facts that CBMC (item4/inst, both limb widths, eight mutants failing) and item 3 establish: 0 < S < 2^254, M = S 2^(2+e) with 3/4 <= M / 2^256 < 3/2, and e <= 254. the build log is item4/lean/BUILD_LOG_WIDE.txt. the series between them (z, w, the Horner loop, t and A) is the lean model Aof, which CBMC does not tie to the C since back.c havocs A. item4/model_diff.py runs a python copy of the model against the C: 200,000 inputs, 0 mismatches at both limb widths. everything analytic is proved from Mathlib's log series. that includes LN2 = floor(ln 2 * 2^256), done by an exact 85-term rational bracket inside the proof.
 
 the Z3 and cvc5 lemma chain remains as a second check. it is tighter, at 2^-128 + 2^-149, but rests on axioms. the measured δ_L on the real neg_log, [-229.91, 3.04] ulp over 20,000 values of S, sits inside both proofs' bounds, which are (-234, 4) for the chain and 288 in absolute value for Lean.
 

@@ -68,13 +68,15 @@ if u < 1/4, then rho < 1/2, and the computed and exact outputs are both 0 for ei
 
 ctgauss_pair returns 1 exactly when 0 < s < 1. when it does, out_i = floor(v_i + 1/2) unless v_i lies within 2^-128 + 2^-149 of a half-integer. the window is one-sided in practice: rho - u ranges over (-2^-128 - 2^-149, 2^-149).
 
+inside the window the output is still one of the two integers next to v_i: the output is the rounding of ±rho and |rho - u| < 2^-128 + 2^-149 when u >= 1/4, and it is 0 when u < 1/4, so |out_i - v_i| <= 1/2 + 2^-128 + 2^-149 for every accepted input.
+
 2^-128 + 2^-149 is below 2^-127. a sample that is not exact needs v_i in a window of width about 2^-127 around a half-integer. that happens with probability around 2^-127 per output, so testing will not find one. no such input is exhibited here, and none was looked for.
 
 ## what is mechanised, and what is not
 
 two independent mechanisations exist.
 
-the lean 4 development in item4/lean (lean 4.37.0-rc2, mathlib at 55067106) proves the whole real-number chain with no axioms beyond lean's standard three (propext, Classical.choice, Quot.sound; `lake env lean Check.lean` prints them). its end theorem, Ctgauss.ctgauss_pair_correct, takes as hypotheses exactly the integer facts that CBMC and the item 3 proofs establish about the C code: S, the mantissa M = S 2^(2+e) with 3/4 <= M/2^256 < 3/2, the e/len/hi relation, k, and the floor-product, floor-division and isqrt semantics of the primitives. it concludes that L >= 0, q < 2^384, R < 2^190, and that both shifted outputs equal floor(v + 1/2) for their sign unless |v| is within 2^-128 + 2^-148 of a half-integer. the integer side of A, the 55-step Horner loop, z, w, t, p, is modelled exactly as natural-number floor divisions, as the code computes them. in place of A1 to A4, everything analytic comes from mathlib:
+the lean 4 development in item4/lean (lean 4.37.0-rc2, mathlib at 55067106) proves the whole real-number chain with no axioms beyond lean's standard three (propext, Classical.choice, Quot.sound; `lake env lean Check.lean` prints them). its end theorem, Ctgauss.ctgauss_pair_correct, takes as hypotheses exactly the integer facts that CBMC and the item 3 proofs establish about the C code: S, the mantissa M = S 2^(2+e) with 3/4 <= M/2^256 < 3/2, the e/len/hi relation, k, and the floor-product, floor-division and isqrt semantics of the primitives. it concludes that L >= 0, q < 2^384, R < 2^190, and that both shifted outputs equal floor(v + 1/2) for their sign unless |v| is within 2^-128 + 2^-148 of a half-integer. Ctgauss.ctgauss_pair_near takes the same hypotheses and concludes, with no condition on v, that each output is within 1/2 + 2^-128 + 2^-148 of its v. both rest on Ctgauss.root_close, the bound on rho - u. the integer side of A, the 55-step Horner loop, z, w, t, p, is modelled exactly as natural-number floor divisions, as the code computes them. in place of A1 to A4, everything analytic comes from mathlib:
 
 - the atanh series is `Real.hasSum_log_sub_log_of_abs_lt_one`.
 - ln 2 comes from `Real.hasSum_log_one_add_inv`.

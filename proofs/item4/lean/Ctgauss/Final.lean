@@ -176,21 +176,18 @@ lemma eps_facts {ε : ℝ} (h : ε = (2 ^ 97 * 288 + 1) / 2 ^ 256) :
   subst h; refine ⟨by positivity, by norm_num, by norm_num⟩
 
 set_option maxHeartbeats 4000000 in
-/-- The output theorem. Lambda = -ln(S / 2^254) and u = |v| = sqrt(K x^2 Lambda / s) with
-    K = k/6 and x^2/s = sq/S. If u is at least 2^-128 + 2^-148 from every half-integer, the
-    code's outputs for a >= 0 and for a < 0 are floor(u + 1/2) and floor(-u + 1/2). Also q fits
-    the 384 bits isqrt reads, and R < 2^190 (the bound the pair.c glue proof assumed). -/
-theorem output_correct (S sq k L lg : ℕ) (hlg : lg ≤ 96) (hS0 : 0 < S) (hS1 : S < 2 ^ 254)
+/-- The root before rounding: rho = R / 2^128 is within 2^-128 + 2^-148 of u when u >= 1/4 and
+    below 1/2 when u < 1/4, with no condition on u. -/
+theorem root_close (S sq k L lg : ℕ) (hlg : lg ≤ 96) (hS0 : 0 < S) (hS1 : S < 2 ^ 254)
     (hsq : sq ≤ S) (hk : k = 3 * 2 ^ (lg + 2) - 1)
     (hL : |(L : ℝ) - (-log ((S : ℝ) / 2 ^ 254)) * B| < 288) :
     let q := sq * k * L / (6 * S)
     let R := Nat.sqrt q
     let u := Real.sqrt ((k : ℝ) / 6 * ((sq : ℝ) / S) * (-log ((S : ℝ) / 2 ^ 254)))
     let δ : ℝ := 1 / 2 ^ 128 + 1 / 2 ^ 148
-    q < 2 ^ 384 ∧ R < 2 ^ 190 ∧
-      ((∀ h : ℤ, δ ≤ |u - (h + 1 / 2)|) →
-        (((R + 2 ^ 127) / 2 ^ 128 : ℕ) : ℤ) = ⌊u + 1 / 2⌋ ∧
-          -(((R + 2 ^ 127 - 1) / 2 ^ 128 : ℕ) : ℤ) = ⌊-u + 1 / 2⌋) := by
+    q < 2 ^ 384 ∧ R < 2 ^ 190 ∧ 0 ≤ u ∧
+      (1 / 4 ≤ u → -δ < (R : ℝ) / 2 ^ 128 - u ∧ (R : ℝ) / 2 ^ 128 - u < δ) ∧
+      (u < 1 / 4 → (R : ℝ) / 2 ^ 128 < 1 / 2) := by
   intro q R u δ
   have hBH : (B : ℝ) = ((2 : ℝ) ^ 128) ^ 2 := by unfold B; norm_num
   have hBp : (0 : ℝ) < B := B_pos
@@ -253,27 +250,52 @@ theorem output_correct (S sq k L lg : ℕ) (hlg : lg ≤ 96) (hS0 : 0 < S) (hS1 
       have : (2 : ℝ) ^ 380 ≤ 2 ^ 384 := pow_le_pow_right₀ (by norm_num) (by norm_num)
       exact lt_of_lt_of_le hq380 this
     exact_mod_cast this
-  refine ⟨hq384, hR190, ?_⟩
-  intro hd
   obtain ⟨hρ1, hρ2⟩ := rho_sq (H := 2 ^ 128) (by positivity) hRsq (by simpa using hRlt)
   rw [← hBH] at hρ1 hρ2
   set ρ : ℝ := (R : ℝ) / 2 ^ 128 with hρdef
   have hρ0 : 0 ≤ ρ := by positivity
+  refine ⟨hq384, hR190, hu0, fun hu4 => ?_, fun hu4 => sqrt_small hu0 hu4 hε1 hρ0 f1 hρ1⟩
+  obtain ⟨c1, c2⟩ := sqrt_close (gap := 1 / 2 ^ 128) hu4 hε0 hε1 (by positivity) (by norm_num)
+    hρ0 f1 f2 hρ1 hρ2
+  have hδ : δ = 1 / 2 ^ 128 + 1 / 2 ^ 148 := rfl
+  have hg : (0 : ℝ) < 1 / 2 ^ 148 := by positivity
+  have hg2 : (0 : ℝ) < 1 / 2 ^ 128 := by positivity
+  constructor
+  · rw [hδ]; linarith
+  · rw [hδ]; exact lt_of_le_of_lt (c2.trans h4ε) (lt_add_of_pos_left _ hg2)
+
+/-- The output theorem. Lambda = -ln(S / 2^254) and u = |v| = sqrt(K x^2 Lambda / s) with
+    K = k/6 and x^2/s = sq/S. If u is at least 2^-128 + 2^-148 from every half-integer, the
+    code's outputs for a >= 0 and for a < 0 are floor(u + 1/2) and floor(-u + 1/2). Also q fits
+    the 384 bits isqrt reads, and R < 2^190 (the bound the pair.c glue proof assumed). -/
+theorem output_correct (S sq k L lg : ℕ) (hlg : lg ≤ 96) (hS0 : 0 < S) (hS1 : S < 2 ^ 254)
+    (hsq : sq ≤ S) (hk : k = 3 * 2 ^ (lg + 2) - 1)
+    (hL : |(L : ℝ) - (-log ((S : ℝ) / 2 ^ 254)) * B| < 288) :
+    let q := sq * k * L / (6 * S)
+    let R := Nat.sqrt q
+    let u := Real.sqrt ((k : ℝ) / 6 * ((sq : ℝ) / S) * (-log ((S : ℝ) / 2 ^ 254)))
+    let δ : ℝ := 1 / 2 ^ 128 + 1 / 2 ^ 148
+    q < 2 ^ 384 ∧ R < 2 ^ 190 ∧
+      ((∀ h : ℤ, δ ≤ |u - (h + 1 / 2)|) →
+        (((R + 2 ^ 127) / 2 ^ 128 : ℕ) : ℤ) = ⌊u + 1 / 2⌋ ∧
+          -(((R + 2 ^ 127 - 1) / 2 ^ 128 : ℕ) : ℤ) = ⌊-u + 1 / 2⌋) := by
+  intro q R u δ
+  obtain ⟨hq384, hR190, hu0, hbig, hsmall⟩ := root_close S sq k L lg hlg hS0 hS1 hsq hk hL
+  have hu0 : 0 ≤ u := hu0
+  have hbig : 1 / 4 ≤ u → -δ < (R : ℝ) / 2 ^ 128 - u ∧ (R : ℝ) / 2 ^ 128 - u < δ := hbig
+  have hsmall : u < 1 / 4 → (R : ℝ) / 2 ^ 128 < 1 / 2 := hsmall
+  refine ⟨hq384, hR190, ?_⟩
+  intro hd
+  set ρ : ℝ := (R : ℝ) / 2 ^ 128 with hρdef
   obtain ⟨p1, p2⟩ := shift_pos R
   obtain ⟨m1, m2⟩ := shift_neg R
   rw [← hρdef] at p1 p2 m1 m2
   by_cases hu4 : 1 / 4 ≤ u
-  · obtain ⟨c1, c2⟩ := sqrt_close (gap := 1 / 2 ^ 128) hu4 hε0 hε1 (by positivity) (by norm_num)
-      hρ0 f1 f2 hρ1 hρ2
-    have hδ : δ = 1 / 2 ^ 128 + 1 / 2 ^ 148 := rfl
-    have hg : (0 : ℝ) < 1 / 2 ^ 148 := by positivity
-    have hg2 : (0 : ℝ) < 1 / 2 ^ 128 := by positivity
-    have k1 : -δ < ρ - u := by rw [hδ]; linarith
-    have k2 : ρ - u < δ := by rw [hδ]; exact lt_of_le_of_lt (c2.trans h4ε) (lt_add_of_pos_left _ hg2)
+  · obtain ⟨k1, k2⟩ := hbig hu4
     refine ⟨round_pos _ k1 k2 hd (by rw [Int.cast_natCast]; exact p1) (by rw [Int.cast_natCast]; exact p2), ?_⟩
     exact round_neg _ k1 k2 hd (by rw [Int.cast_natCast]; exact m1) (by rw [Int.cast_natCast]; exact m2)
   · push Not at hu4
-    have hρh := sqrt_small hu0 hu4 hε1 hρ0 f1 hρ1
+    have hρh := hsmall hu4
     have z1 : ((R + 2 ^ 127) / 2 ^ 128 : ℕ) = 0 := by
       have : (((R + 2 ^ 127) / 2 ^ 128 : ℕ) : ℝ) < 1 := by linarith
       have : ((R + 2 ^ 127) / 2 ^ 128 : ℕ) < 1 := by exact_mod_cast this
@@ -286,5 +308,46 @@ theorem output_correct (S sq k L lg : ℕ) (hlg : lg ≤ 96) (hS0 : 0 < S) (hS1 
     constructor
     · symm; rw [Int.floor_eq_iff]; push_cast; constructor <;> linarith
     · symm; rw [Int.floor_eq_iff]; push_cast; constructor <;> linarith
+
+/-- With no condition on u, both shifted outputs are within 1/2 + 2^-128 + 2^-148 of u. The
+    output for a < 0 is the negative of the second and its target is -u. -/
+theorem output_near (S sq k L lg : ℕ) (hlg : lg ≤ 96) (hS0 : 0 < S) (hS1 : S < 2 ^ 254)
+    (hsq : sq ≤ S) (hk : k = 3 * 2 ^ (lg + 2) - 1)
+    (hL : |(L : ℝ) - (-log ((S : ℝ) / 2 ^ 254)) * B| < 288) :
+    let q := sq * k * L / (6 * S)
+    let R := Nat.sqrt q
+    let u := Real.sqrt ((k : ℝ) / 6 * ((sq : ℝ) / S) * (-log ((S : ℝ) / 2 ^ 254)))
+    let δ : ℝ := 1 / 2 ^ 128 + 1 / 2 ^ 148
+    |(((R + 2 ^ 127) / 2 ^ 128 : ℕ) : ℝ) - u| ≤ 1 / 2 + δ ∧
+      |(((R + 2 ^ 127 - 1) / 2 ^ 128 : ℕ) : ℝ) - u| ≤ 1 / 2 + δ := by
+  intro q R u δ
+  obtain ⟨-, -, hu0, hbig, hsmall⟩ := root_close S sq k L lg hlg hS0 hS1 hsq hk hL
+  have hu0 : 0 ≤ u := hu0
+  have hbig : 1 / 4 ≤ u → -δ < (R : ℝ) / 2 ^ 128 - u ∧ (R : ℝ) / 2 ^ 128 - u < δ := hbig
+  have hsmall : u < 1 / 4 → (R : ℝ) / 2 ^ 128 < 1 / 2 := hsmall
+  have hδ : δ = 1 / 2 ^ 128 + 1 / 2 ^ 148 := rfl
+  have hδ0 : (0 : ℝ) < 1 / 2 ^ 128 + 1 / 2 ^ 148 := by positivity
+  rw [hδ]
+  set ρ : ℝ := (R : ℝ) / 2 ^ 128 with hρdef
+  have hρ0 : 0 ≤ ρ := by positivity
+  obtain ⟨p1, p2⟩ := shift_pos R
+  obtain ⟨m1, m2⟩ := shift_neg R
+  rw [← hρdef] at p1 p2 m1 m2
+  by_cases hu4 : 1 / 4 ≤ u
+  · obtain ⟨k1, k2⟩ := hbig hu4
+    rw [hδ] at k1 k2
+    constructor <;> rw [abs_le] <;> constructor <;> linarith
+  · push Not at hu4
+    have hρh := hsmall hu4
+    have z1 : ((R + 2 ^ 127) / 2 ^ 128 : ℕ) = 0 := by
+      have : (((R + 2 ^ 127) / 2 ^ 128 : ℕ) : ℝ) < 1 := by linarith
+      have : ((R + 2 ^ 127) / 2 ^ 128 : ℕ) < 1 := by exact_mod_cast this
+      omega
+    have z2 : ((R + 2 ^ 127 - 1) / 2 ^ 128 : ℕ) = 0 := by
+      have : (((R + 2 ^ 127 - 1) / 2 ^ 128 : ℕ) : ℝ) < 1 := by linarith
+      have : ((R + 2 ^ 127 - 1) / 2 ^ 128 : ℕ) < 1 := by exact_mod_cast this
+      omega
+    rw [z1, z2, Nat.cast_zero]
+    constructor <;> rw [abs_le] <;> constructor <;> linarith
 
 end Ctgauss
